@@ -166,14 +166,16 @@ BrowserSidebarController::BrowserSidebarController(BrowserView* browser_view)
 }
 
 BrowserSidebarController::~BrowserSidebarController() {
-  // First: the peek's view is a child of the BrowserView and its page is a
-  // tab in the strip, and both are still whole here. ~BrowserView frees this
-  // controller before it removes its own children.
+  // ~BrowserView removes its own children before it frees this controller,
+  // so any view these added to the window is gone by now. The peek holds
+  // none, because its page's tab closed with the window's other tabs and
+  // took the view down; the welcome tracks its card and finds it gone.
   peek_.reset();
   welcome_.reset();
-  // Before the BrowserView removes its own children, as the peek is: the
-  // band's drop target is one of them, and the drag session it watches
-  // belongs to another.
+  // The band's drop target, while a row is dragged, is one of those
+  // children, and the drag session it watches was owned by the sidebar view,
+  // another of them. Both are gone by now, so the band unsubscribes here from
+  // a session that is already freed, which is a defect not yet fixed.
   split_band_.reset();
   // Both outlive `split_` by declaration order and point at it.
   model_->SetSplitController(nullptr);

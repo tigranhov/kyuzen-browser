@@ -194,12 +194,12 @@ class BrowserSidebarController : public SidebarModel::Observer,
   // the destructor clears before this is freed.
   std::unique_ptr<ArchiveService> archive_service_;
   raw_ptr<SidebarView> view_ = nullptr;
-  // Null while the peek feature is off. The destructor resets it before
-  // anything else, because it holds a view in the BrowserView and a page in
-  // the strip and both must still be whole when it lets go of them.
+  // Null while the peek feature is off. It holds a view in the BrowserView
+  // and a page in the strip, and lets go of both when the page's tab closes,
+  // which a closing window does before it deletes its child views.
   std::unique_ptr<PeekController> peek_;
-  // Only while the card is up. Reset first in the destructor with the peek,
-  // for the same reason: its view is a child of the BrowserView.
+  // Only while the card is up. Its view is a child of the BrowserView, which
+  // deletes it before this is freed, so the card is tracked rather than held.
   std::unique_ptr<WelcomeController> welcome_;
   // After `space_switcher_` and `model_` by declaration order, because it
   // holds a pointer to each.

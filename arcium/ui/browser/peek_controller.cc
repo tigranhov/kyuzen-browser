@@ -35,11 +35,9 @@ PeekController::PeekController(BrowserView* browser_view)
 }
 
 PeekController::~PeekController() {
-  // The window is going away. Take the view down here rather than leaving it
-  // for ~BrowserView's own children: this runs while the BrowserView is still
-  // whole, and it hands the page back to the strip before the strip's tabs
-  // are closed. The page's tab is left alone -- closing the window closes it
-  // like any other tab.
+  // The window has already deleted its child views by now, so a view still
+  // held here would be one it has freed. None is: a closing window closes
+  // every tab before that, and the page's tab closing took the view down.
   TearDown();
 }
 
