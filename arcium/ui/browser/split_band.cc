@@ -53,6 +53,13 @@ void SplitBand::OnRowDragInFlightChanged() {
   }
 }
 
+void SplitBand::OnRowDragSessionDestroying() {
+  // The sidebar view owns the session, and the window deletes it with its
+  // other child views before it frees this band.
+  observation_.Reset();
+  session_ = nullptr;
+}
+
 void SplitBand::Show() {
   if (view_) {
     return;

@@ -172,10 +172,9 @@ BrowserSidebarController::~BrowserSidebarController() {
   // took the view down; the welcome tracks its card and finds it gone.
   peek_.reset();
   welcome_.reset();
-  // The band's drop target, while a row is dragged, is one of those
-  // children, and the drag session it watches was owned by the sidebar view,
-  // another of them. Both are gone by now, so the band unsubscribes here from
-  // a session that is already freed, which is a defect not yet fixed.
+  // The drag session the band watches was owned by the sidebar view, another
+  // of those children. It told the band it was going, so the band no longer
+  // listens to it here.
   split_band_.reset();
   // Both outlive `split_` by declaration order and point at it.
   model_->SetSplitController(nullptr);

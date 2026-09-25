@@ -63,12 +63,14 @@ class SplitBand : public RowDragSession::Observer {
 
   // RowDragSession::Observer:
   void OnRowDragInFlightChanged() override;
+  void OnRowDragSessionDestroying() override;
 
  private:
   void Show();
   void TakeAway();
 
   raw_ptr<BrowserView> browser_view_;
+  // Owned by the sidebar view. Null once it has said it is going.
   raw_ptr<RowDragSession> session_;
   CanDropCallback can_drop_;
   SplitDropView::DropCallback on_drop_;

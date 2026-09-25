@@ -121,6 +121,20 @@ IN_PROC_BROWSER_TEST_F(SplitViewTest, ThePageOnScreenGetsNoBandBesideItself) {
   session->End();
 }
 
+// The drag session belongs to the sidebar view, which the window deletes with
+// its other child views before it frees the band. The band must have stopped
+// listening by then, or its last act is to unsubscribe from a session that is
+// already freed. The session checks as it goes that nothing still listens,
+// and that check is what would fail here.
+IN_PROC_BROWSER_TEST_F(SplitViewTest,
+                       TheBandStopsListeningBeforeTheWindowFreesTheSession) {
+  ASSERT_TRUE(BrowserView::GetBrowserViewForBrowser(browser())
+                  ->arcium_sidebar()
+                  ->split_band());
+
+  CloseBrowserSynchronously(browser());
+}
+
 IN_PROC_BROWSER_TEST_F(SplitViewTest, MovingOneHalfToAnotherSpaceEndsTheSplit) {
   const SpaceId home = switcher()->active_space();
   const SpaceId work = model()->AddSpace(u"Work");

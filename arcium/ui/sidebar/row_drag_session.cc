@@ -8,7 +8,9 @@ namespace arcium {
 
 RowDragSession::RowDragSession() = default;
 
-RowDragSession::~RowDragSession() = default;
+RowDragSession::~RowDragSession() {
+  observers_.Notify(&Observer::OnRowDragSessionDestroying);
+}
 
 void RowDragSession::Begin(views::Widget* widget, const RowDragData& payload) {
   payload_ = payload;

@@ -42,6 +42,10 @@ class RowDragSession : public views::WidgetObserver {
   class Observer : public base::CheckedObserver {
    public:
     virtual void OnRowDragInFlightChanged() = 0;
+    // The session is going away, and is still whole. A listener that
+    // outlives it stops listening here; the sidebar's own sections have
+    // stopped already, because the sidebar view detaches them first.
+    virtual void OnRowDragSessionDestroying() {}
   };
 
   RowDragSession();
@@ -75,7 +79,10 @@ class RowDragSession : public views::WidgetObserver {
   std::optional<RowDragData> payload_;
   base::ScopedObservation<views::Widget, views::WidgetObserver> observation_{
       this};
-  base::ObserverList<Observer> observers_;
+  // Checked empty as the session goes, because a listener left in it would
+  // unsubscribe later from a session that is already freed, and nothing
+  // would notice.
+  base::ObserverList<Observer, /*check_empty=*/true> observers_;
 };
 
 }  // namespace arcium
