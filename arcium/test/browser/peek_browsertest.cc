@@ -206,5 +206,21 @@ IN_PROC_BROWSER_TEST_F(PeekTest, ThePeekDrawsOverThePageBesideIt) {
       view->close_button_for_testing()->bounds()));
 }
 
+// A window deletes its child views before it lets go of the sidebar
+// controller, which is what crashed the welcome card when a window closed
+// with it up. The peek's view is a child of the window too, but its page is
+// a tab and a closing window closes every tab first, so the peek must be
+// down by then rather than left removing a view the window has deleted.
+IN_PROC_BROWSER_TEST_F(PeekTest, ClosingTheWindowWithAPeekUpIsSafe) {
+  ASSERT_TRUE(embedded_test_server()->Start());
+  const GURL home = embedded_test_server()->GetURL("a.test", "/title1.html");
+  ASSERT_TRUE(ui_test_utils::NavigateToURL(browser(), home));
+  PinTheTabOnScreen(home);
+  ClickLinkTo(embedded_test_server()->GetURL("b.test", "/title2.html"));
+  ASSERT_TRUE(Peek()->is_showing());
+
+  CloseBrowserSynchronously(browser());
+}
+
 }  // namespace
 }  // namespace arcium::test

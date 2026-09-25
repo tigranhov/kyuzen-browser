@@ -74,11 +74,17 @@ no hand check has to read the machine's own browsers.
   sits on something opaque, because the scroller drew on a clear layer of its
   own. It now paints the card's colour.
 
-## Found, not fixed: the peek has the same close crash
+## Checked, not a defect: the peek on a window close
 
 The peek removes its view from the window the same way the welcome did, so
-closing a window with a peek open should crash the same way. It predates this
-work and is reported here rather than changed.
+closing a window with a peek open looked as if it should crash the same way.
+It does not, because the peek's page is a tab and a closing window closes
+every tab before it deletes its child views. The page goes first and the peek
+takes its view down with it while the window is still whole; the tab switch
+during the close would put it away too, before the window is torn down.
+`PeekTest.ClosingTheWindowWithAPeekUpIsSafe` closes a window with a peek up
+and passes. It also passed with the first of those two paths broken on
+purpose, so it goes red only if both are lost.
 
 ## Known limits
 
