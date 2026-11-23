@@ -16,11 +16,11 @@ Delegates to: arcium/browser/update/update_preference.h for the setting's
      arcium/ui/browser/update_settings.cc.
 
 diff --git a/chrome/browser/extensions/BUILD.gn b/chrome/browser/extensions/BUILD.gn
-index d3f740db99..e45335b209 100644
+index aa70420081..1594cbd8ec 100644
 --- a/chrome/browser/extensions/BUILD.gn
 +++ b/chrome/browser/extensions/BUILD.gn
-@@ -487,6 +487,9 @@ source_set("extensions") {
-     "//chrome/browser/supervised_user",
+@@ -493,6 +493,9 @@ source_set("extensions") {
+     "//chrome/browser/ui/toolbar",
    ]
    deps = [
 +    # Arcium: prefs_util.cc names the update setting so the settings page may
@@ -30,7 +30,7 @@ index d3f740db99..e45335b209 100644
      "//chrome/app:command_ids",
      "//chrome/app/theme:chrome_unscaled_resources",
 diff --git a/chrome/browser/extensions/api/settings_private/prefs_util.cc b/chrome/browser/extensions/api/settings_private/prefs_util.cc
-index 43ba004cc6..32d25d5a04 100644
+index 98d7b6df1c..b5d426e7c2 100644
 --- a/chrome/browser/extensions/api/settings_private/prefs_util.cc
 +++ b/chrome/browser/extensions/api/settings_private/prefs_util.cc
 @@ -4,6 +4,8 @@
@@ -42,7 +42,7 @@ index 43ba004cc6..32d25d5a04 100644
  #include <memory>
  
  #include "ash/constants/ash_pref_names.h"
-@@ -1222,6 +1224,7 @@ const PrefsUtil::TypedPrefMap& PrefsUtil::GetAllowlistedKeys() {
+@@ -1236,6 +1238,7 @@ const PrefsUtil::TypedPrefMap& PrefsUtil::GetAllowlistedKeys() {
        settings_api::PrefType::kBoolean;
    (*s_allowlist)[::prefs::kHardwareAccelerationModeEnabled] =
        settings_api::PrefType::kBoolean;
@@ -72,10 +72,10 @@ index b9ac4e634f..c6eeb3736c 100644
    ${!this.promoteUpdaterStatus_.hidden ? html`
      <div id="promoteUpdater"
 diff --git a/chrome/browser/resources/settings/about_page/about_page.ts b/chrome/browser/resources/settings/about_page/about_page.ts
-index dd9d93e518..99cb0b81bb 100644
+index 30855eca88..110e530d7f 100644
 --- a/chrome/browser/resources/settings/about_page/about_page.ts
 +++ b/chrome/browser/resources/settings/about_page/about_page.ts
-@@ -11,6 +11,7 @@ import '/shared/settings/prefs/prefs.js';
+@@ -10,6 +10,7 @@
  // <if expr="not is_chromeos">
  import '../relaunch_confirmation_dialog.js';
  // </if>
@@ -83,7 +83,7 @@ index dd9d93e518..99cb0b81bb 100644
  import '../settings_page/settings_section.js';
  import 'chrome://resources/cr_elements/cr_button/cr_button.js';
  import 'chrome://resources/cr_elements/cr_icon_button/cr_icon_button.js';
-@@ -29,6 +30,7 @@ import {sanitizeInnerHtml} from 'chrome://resources/js/parse_html_subset.js';
+@@ -28,6 +29,7 @@ import {sanitizeInnerHtml} from 'chrome://resources/js/parse_html_subset.js';
  import {CrLitElement} from 'chrome://resources/lit/v3_0/lit.rollup.js';
  import type {PropertyValues} from 'chrome://resources/lit/v3_0/lit.rollup.js';
  
@@ -91,7 +91,7 @@ index dd9d93e518..99cb0b81bb 100644
  import {loadTimeData} from '../i18n_setup.js';
  import {RelaunchMixinLit, RestartType} from '../relaunch_mixin_lit.js';
  import type {SettingsPlugin} from '../settings_main/settings_plugin.js';
-@@ -80,6 +82,7 @@ export class SettingsAboutPageElement extends SettingsAboutPageElementBase
+@@ -79,6 +81,7 @@ export class SettingsAboutPageElement extends SettingsAboutPageElementBase
      return {
        currentUpdateStatusEvent_: {type: Object},
        isManaged_: {type: Boolean},
@@ -99,7 +99,7 @@ index dd9d93e518..99cb0b81bb 100644
        managedByIcon_: {type: String},
  
        // <if expr="_google_chrome and is_macosx">
-@@ -102,6 +105,11 @@ export class SettingsAboutPageElement extends SettingsAboutPageElementBase
+@@ -101,6 +104,11 @@ export class SettingsAboutPageElement extends SettingsAboutPageElementBase
      progress: 0,
      status: UpdateStatus.DISABLED,
    };

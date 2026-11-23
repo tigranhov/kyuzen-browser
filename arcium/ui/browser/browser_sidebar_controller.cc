@@ -39,6 +39,7 @@
 #include "chrome/app/chrome_command_ids.h"
 #include "chrome/browser/autocomplete/autocomplete_classifier_factory.h"
 #include "chrome/browser/profiles/profile.h"
+#include "chrome/browser/ssl/chrome_security_state_util.h"
 #include "chrome/browser/ui/browser.h"
 #include "chrome/browser/ui/browser_commands.h"
 #include "chrome/browser/ui/browser_tabstrip.h"
@@ -55,7 +56,6 @@
 #include "chrome/browser/ui/views/toolbar/toolbar_view.h"
 #include "components/omnibox/browser/autocomplete_classifier.h"
 #include "components/omnibox/browser/autocomplete_match.h"
-#include "components/security_state/content/security_state_tab_helper.h"
 #include "content/public/browser/page_navigator.h"
 #include "content/public/browser/web_contents.h"
 #include "content/public/common/referrer.h"
@@ -74,11 +74,23 @@
 
 namespace arcium {
 
+namespace {
+
+// The toolbar's extensions strip. Chromium 158 keeps it behind an accessor
+// named for tests, the only one that returns the view itself; it is null when
+// the strip is drawn by the WebUI toolbar, which Kyuzen does not turn on.
+ExtensionsToolbarDesktop* ExtensionsStrip(ToolbarView* toolbar) {
+  return toolbar ? toolbar->extensions_container_for_testing() : nullptr;
+}
+
+}  // namespace
+
 // static
 std::unique_ptr<BrowserSidebarController> BrowserSidebarController::MaybeCreate(
     BrowserView* browser_view) {
   if (!features::IsSidebarEnabled() ||
-      !browser_view->browser()->is_type_normal()) {
+      browser_view->browser()->GetType() !=
+          BrowserWindowInterface::TYPE_NORMAL) {
     return nullptr;
   }
   return base::WrapUnique(new BrowserSidebarController(browser_view));
@@ -342,15 +354,14 @@ void BrowserSidebarController::HostLocationBar() {
 }
 
 void BrowserSidebarController::HostExtensionsContainer() {
-  ToolbarView* toolbar = browser_view_->toolbar();
-  if (!toolbar || !toolbar->extensions_container() ||
-      view_->extensions_row()->has_hosted_view()) {
+  ExtensionsToolbarDesktop* container =
+      ExtensionsStrip(browser_view_->toolbar());
+  if (!container || view_->extensions_row()->has_hosted_view()) {
     return;
   }
   // The toolbar keeps its pointer and its accessor, which is how extension
   // popups still find their owner; only the view moves. The same trade the
   // location bar makes one row up.
-  views::View* container = toolbar->extensions_container();
   if (!container->parent()) {
     return;
   }
@@ -376,8 +387,7 @@ void BrowserSidebarController::HostExtensionsContainer() {
   // it. Hiding it instead is what does not work -- the strip's layout owns
   // which of its buttons show, and answering it takes the pinned extensions
   // down with the one button that was meant to go.
-  view_->extensions_row()->SetSkippedButton(
-      toolbar->extensions_container()->GetExtensionsButton());
+  view_->extensions_row()->SetSkippedButton(container->GetExtensionsButton());
 }
 
 void BrowserSidebarController::OnSidebarModelChanged() {
@@ -408,10 +418,9 @@ void BrowserSidebarController::UpdatePillForActiveTab() {
 
 void BrowserSidebarController::UpdatePillSecurity() {
   content::WebContents* contents = web_contents();
-  auto* helper =
-      contents ? SecurityStateTabHelper::FromWebContents(contents) : nullptr;
   const security_state::SecurityLevel level =
-      helper ? helper->GetSecurityLevel() : security_state::NONE;
+      contents ? chrome_security_state::GetSecurityLevel(contents)
+               : security_state::NONE;
   // NONE is an internal page or a data URL: neither secure nor an accusation.
   // Only the two levels that exist to be warned about count as insecure.
   const bool insecure =
@@ -420,13 +429,12 @@ void BrowserSidebarController::UpdatePillSecurity() {
 }
 
 void BrowserSidebarController::OpenExtensionsMenu() {
-  ToolbarView* toolbar = browser_view_->toolbar();
-  if (!toolbar || !toolbar->extensions_container()) {
+  ExtensionsToolbarDesktop* container =
+      ExtensionsStrip(browser_view_->toolbar());
+  if (!container) {
     return;
   }
-  toolbar->extensions_container()
-      ->GetExtensionsButton()
-      ->ToggleExtensionsMenu();
+  container->GetExtensionsButton()->ToggleExtensionsMenu();
 }
 
 void BrowserSidebarController::CopyCurrentUrl() {
@@ -535,7 +543,7 @@ void BrowserSidebarController::MaybeShowCommandBoxForDebugging() {
                 self->peek_->Show(source,
                                   content::OpenURLParams(
                                       url, content::Referrer(),
-                                      WindowOpenDisposition::NEW_FOREGROUND_TAB,
+                                      WindowOpenDisposition::kNewForegroundTab,
                                       ui::PAGE_TRANSITION_LINK,
                                       /*is_renderer_initiated=*/false));
               }
@@ -562,7 +570,7 @@ void BrowserSidebarController::ExecuteCommand(int command_id) {
   chrome::ExecuteCommand(browser_view_->browser(), command_id);
 }
 
-int ExtensionsDisplayMode(Browser* browser) {
+int ExtensionsDisplayMode(BrowserWindowInterface* browser) {
   BrowserView* browser_view = BrowserView::GetBrowserViewForBrowser(browser);
   const bool has_sidebar = browser_view && browser_view->arcium_sidebar();
   return static_cast<int>(has_sidebar

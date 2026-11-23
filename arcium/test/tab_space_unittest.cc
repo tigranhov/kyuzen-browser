@@ -13,9 +13,9 @@
 #include "arcium/browser/model/arcium_profile.h"
 #include "arcium/browser/model/entry_id.h"
 #include "arcium/browser/tab_binding.h"
+#include "arcium/test/browser_unit_test.h"
 #include "chrome/browser/ui/browser.h"
 #include "chrome/browser/ui/tabs/tab_strip_model.h"
-#include "chrome/test/base/browser_with_test_window_test.h"
 #include "components/tabs/public/tab_interface.h"
 #include "content/public/browser/web_contents.h"
 #include "testing/gtest/include/gtest/gtest.h"
@@ -24,7 +24,7 @@
 namespace arcium {
 namespace {
 
-class TabSpaceTest : public BrowserWithTestWindowTest {
+class TabSpaceTest : public arcium::test::BrowserUnitTest {
  protected:
   TabStripModel* strip() { return browser()->tab_strip_model(); }
 

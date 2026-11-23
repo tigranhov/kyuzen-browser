@@ -13,11 +13,11 @@
 #include "arcium/browser/profile_partition.h"
 #include "arcium/browser/tab_binding.h"
 #include "arcium/browser/tab_space.h"
+#include "arcium/test/browser_unit_test.h"
 #include "arcium/test/space_test_util.h"
 #include "chrome/browser/ui/browser.h"
 #include "chrome/browser/ui/tabs/tab_strip_model.h"
 #include "chrome/browser/ui/unload_controller.h"
-#include "chrome/test/base/browser_with_test_window_test.h"
 #include "components/tabs/public/tab_interface.h"
 #include "content/public/browser/web_contents.h"
 #include "testing/gtest/include/gtest/gtest.h"
@@ -26,7 +26,7 @@
 namespace arcium {
 namespace {
 
-class SpaceSwitcherTest : public BrowserWithTestWindowTest {
+class SpaceSwitcherTest : public arcium::test::BrowserUnitTest {
  protected:
   TabStripModel* strip() { return browser()->tab_strip_model(); }
 
@@ -35,7 +35,7 @@ class SpaceSwitcherTest : public BrowserWithTestWindowTest {
   }
 
   // Appends a tab already tagged with `space`, mirroring how a restored tab
-  // arrives. BrowserWithTestWindowTest::AddTab inserts at index 0 in the
+  // arrives. BrowserUnitTest::AddTab inserts at index 0 in the
   // foreground, which would both reverse call order and tag a tab only after
   // it landed -- too late for SpaceSwitcher's never-overwrite rule to see
   // anything but the active space. This appends instead and tags first.

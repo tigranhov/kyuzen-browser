@@ -355,7 +355,6 @@ void ArchiveService::OnTabStripModelChanged(
 }
 
 void ArchiveService::OnTabChangedAt(tabs::TabInterface* tab,
-                                    int index,
                                     TabChangeType change_type) {
   // The strip says nothing when a close is *declined* — a beforeunload dialog
   // the user cancels, a TabUnloadHandler's confirmation they answer no to. It

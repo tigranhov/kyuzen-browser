@@ -15,6 +15,7 @@
 #include "arcium/browser/model/space.h"
 #include "arcium/browser/model/tab_entry.h"
 #include "arcium/browser/tab_binding.h"
+#include "arcium/test/browser_unit_test.h"
 #include "arcium/ui/browser/archive_service.h"
 #include "arcium/ui/browser/sidebar_tab_model.h"
 #include "base/files/scoped_temp_dir.h"
@@ -27,7 +28,6 @@
 #include "chrome/browser/ui/browser.h"
 #include "chrome/browser/ui/tabs/tab_enums.h"
 #include "chrome/browser/ui/tabs/tab_strip_model.h"
-#include "chrome/test/base/browser_with_test_window_test.h"
 #include "components/tabs/public/tab_interface.h"
 #include "content/public/browser/web_contents.h"
 #include "content/public/test/web_contents_tester.h"
@@ -37,10 +37,10 @@
 namespace arcium {
 namespace {
 
-class TabSearchServiceTest : public BrowserWithTestWindowTest {
+class TabSearchServiceTest : public arcium::test::BrowserUnitTest {
  protected:
   void SetUp() override {
-    BrowserWithTestWindowTest::SetUp();
+    arcium::test::BrowserUnitTest::SetUp();
     ASSERT_TRUE(temp_dir_.CreateUniqueTempDir());
     ASSERT_TRUE(archive_.Open(temp_dir_.GetPath().AppendASCII("Archive")));
     // Production order: ArchiveService is built by BrowserSidebarController
@@ -61,12 +61,12 @@ class TabSearchServiceTest : public BrowserWithTestWindowTest {
     // Both observe the strip the base class is about to tear down.
     archive_service_.reset();
     sidebar_model_.reset();
-    BrowserWithTestWindowTest::TearDown();
+    arcium::test::BrowserUnitTest::TearDown();
   }
 
   TabStripModel* strip() { return browser()->tab_strip_model(); }
 
-  // Appended rather than BrowserWithTestWindowTest::AddTab, and built as a
+  // Appended rather than BrowserUnitTest::AddTab, and built as a
   // TestWebContents: AddTab goes through chrome's navigation stack and yields
   // a real WebContentsImpl, which WebContentsTester::For then static_casts to
   // TestWebContents and hands back a bogus vtable. Only contents made by

@@ -11,10 +11,10 @@ Why: GN wiring for patch 0181. The hook includes an //arcium/ui/browser
 Delegates to: nothing. GN wiring carries no call.
 
 diff --git a/chrome/browser/ui/navigator/BUILD.gn b/chrome/browser/ui/navigator/BUILD.gn
-index d23e37f606..2a2a040d7d 100644
+index 335b892348..6a1011fc32 100644
 --- a/chrome/browser/ui/navigator/BUILD.gn
 +++ b/chrome/browser/ui/navigator/BUILD.gn
-@@ -45,6 +45,9 @@ source_set("impl") {
+@@ -43,6 +43,9 @@ source_set("impl") {
  
    deps = [
      ":navigator",
@@ -23,4 +23,4 @@ index d23e37f606..2a2a040d7d 100644
 +    "//arcium/ui/browser",
      "//base",
      "//chrome/browser:browser_about_handler",
-     "//chrome/browser:browser_public_dependencies",
+     "//chrome/browser:primitives",

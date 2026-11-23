@@ -48,7 +48,7 @@ PeekController::~PeekController() {
 
 bool PeekController::Show(content::WebContents* source,
                           const content::OpenURLParams& params) {
-  Browser* browser = browser_view_->browser();
+  BrowserWindowInterface* browser = browser_view_->browser();
   ArciumProfileState* state =
       ArciumProfileState::GetForBrowserContextIfExists(browser->GetProfile());
   if (!state) {

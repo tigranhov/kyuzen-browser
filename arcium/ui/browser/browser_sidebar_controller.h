@@ -23,6 +23,7 @@
 #include "ui/views/widget/widget.h"
 
 class Browser;
+class BrowserWindowInterface;
 class BrowserView;
 class ContentsContainerView;
 struct BrowserLayoutParams;
@@ -230,14 +231,14 @@ class BrowserSidebarController : public SidebarModel::Observer,
   base::WeakPtrFactory<BrowserSidebarController> weak_factory_{this};
 };
 
-// Hook target for IDC_NEW_TAB (patch 0090). Returns false when `browser` has
-// no sidebar, in which case the caller opens a plain new tab.
-bool HandleNewTabCommand(Browser* browser);
+// Cmd+T, reached through HandleBrowserCommand (patch 0090). Returns false when
+// `browser` has no sidebar, in which case Chromium opens a plain new tab.
+bool HandleNewTabCommand(BrowserWindowInterface* browser);
 
-// Hook target for IDC_FOCUS_LOCATION (patch 0090). Opens the same box Cmd+T
-// opens, holding the whole address. Returns false when `browser` has no
+// Cmd+L, reached through HandleBrowserCommand (patch 0090). Opens the same box
+// Cmd+T opens, holding the whole address. Returns false when `browser` has no
 // sidebar, in which case Chromium focuses its own address bar.
-bool HandleFocusLocationCommand(Browser* browser);
+bool HandleFocusLocationCommand(BrowserWindowInterface* browser);
 
 // Hook target for the extensions container's construction (patch 0210). A
 // window with an Arcium sidebar wants the pinned buttons and not the menu
@@ -245,7 +246,7 @@ bool HandleFocusLocationCommand(Browser* browser);
 // gets Chromium's normal mode. Returns the int value of
 // ExtensionsToolbarDesktop::DisplayMode, so this header carries no dependency
 // on //chrome/browser/ui/views.
-int ExtensionsDisplayMode(Browser* browser);
+int ExtensionsDisplayMode(BrowserWindowInterface* browser);
 
 }  // namespace arcium
 

@@ -8,7 +8,7 @@
 #include "arcium/browser/loose_page.h"
 #include "arcium/browser/model/entry_id.h"
 
-class Browser;
+class BrowserWindowInterface;
 class GURL;
 
 namespace content {
@@ -27,7 +27,7 @@ namespace arcium {
 // Chromium's own navigator is not used because it picks storage from the
 // space on screen, and a routed link or a peek belongs to a space that may
 // not be.
-content::WebContents* OpenPageInSpace(Browser* browser,
+content::WebContents* OpenPageInSpace(BrowserWindowInterface* browser,
                                       SpaceId space,
                                       const content::OpenURLParams& params,
                                       LoosePageKind kind);
@@ -36,16 +36,17 @@ content::WebContents* OpenPageInSpace(Browser* browser,
 // marker, moves it to the end of the strip, switches the window to its space
 // and activates it. The page keeps its history, scroll and logins, because it
 // never stopped being a tab.
-void BringPageToScreen(Browser* browser, content::WebContents* contents);
+void BringPageToScreen(BrowserWindowInterface* browser,
+                       content::WebContents* contents);
 
 // Opens `url` as a new tab in the space a routing rule sends it to, switching
 // the window there, or in the space on screen when no rule covers it. For the
 // tabs the reader asks for -- a row chosen in the command box -- and never for
 // one a page opens, which keeps its opener's space and storage.
-void OpenUrlInRoutedSpace(Browser* browser, const GURL& url);
+void OpenUrlInRoutedSpace(BrowserWindowInterface* browser, const GURL& url);
 
 // Closes the page's tab. A page with a beforeunload handler may ask first.
-void ClosePage(Browser* browser, content::WebContents* contents);
+void ClosePage(BrowserWindowInterface* browser, content::WebContents* contents);
 
 }  // namespace arcium
 

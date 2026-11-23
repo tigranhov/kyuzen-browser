@@ -27,12 +27,16 @@
 #include "components/viz/common/frame_sinks/copy_output_result.h"
 #include "third_party/skia/include/core/SkBitmap.h"
 #include "third_party/skia/include/core/SkCanvas.h"
+#include "third_party/skia/include/core/SkPaint.h"
+#include "third_party/skia/include/core/SkRRect.h"
 #include "third_party/skia/include/core/SkRect.h"
 #include "ui/compositor/layer.h"
+#include "ui/compositor/layer_solid_color.h"
 #include "ui/compositor/paint_context.h"
 #include "ui/gfx/codec/png_codec.h"
 #include "ui/gfx/geometry/rect.h"
 #include "ui/gfx/geometry/rect_conversions.h"
+#include "ui/gfx/geometry/rounded_corners_f.h"
 #include "ui/gfx/geometry/size.h"
 #include "ui/views/paint_info.h"
 #include "ui/views/view.h"
@@ -69,7 +73,27 @@ void PaintLayeredDescendants(const views::View* parent,
     if (!child->GetVisible()) {
       continue;
     }
-    if (child->layer() && !child->size().IsEmpty()) {
+    if (child->layer() && !child->size().IsEmpty() &&
+        child->layer()->type() == ui::LAYER_SOLID_COLOR) {
+      // A layer-based background, which Chromium 158 gives the page's
+      // separators: the layer is the colour and the view has nothing to
+      // paint, so asking it to is a NOTREACHED. Fill its bounds instead, the
+      // way the compositor would.
+      const gfx::Rect at = child->ConvertRectToWidget(child->GetLocalBounds());
+      SkPaint fill;
+      fill.setAntiAlias(true);
+      fill.setColor4f(child->layer()->AsSolidColor()->background_color());
+      const gfx::RoundedCornersF& radii =
+          child->layer()->rounded_corner_radii();
+      const SkVector corners[4] = {{radii.upper_left(), radii.upper_left()},
+                                   {radii.upper_right(), radii.upper_right()},
+                                   {radii.lower_right(), radii.lower_right()},
+                                   {radii.lower_left(), radii.lower_left()}};
+      SkRRect shape;
+      shape.setRectRadii(
+          SkRect::MakeXYWH(at.x(), at.y(), at.width(), at.height()), corners);
+      canvas->drawRRect(shape, fill);
+    } else if (child->layer() && !child->size().IsEmpty()) {
       auto list = base::MakeRefCounted<cc::DisplayItemList>();
       ui::PaintContext context(list.get(), scale, gfx::Rect(child->size()),
                                /*is_pixel_canvas=*/false);

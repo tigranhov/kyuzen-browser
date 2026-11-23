@@ -10,10 +10,10 @@
 #include "arcium/browser/restored_tab_loading.h"
 #include "arcium/browser/tab_binding.h"
 #include "arcium/browser/tab_space.h"
+#include "arcium/test/browser_unit_test.h"
 #include "arcium/test/space_test_util.h"
 #include "chrome/browser/ui/browser.h"
 #include "chrome/browser/ui/tabs/tab_strip_model.h"
-#include "chrome/test/base/browser_with_test_window_test.h"
 #include "components/tabs/public/tab_interface.h"
 #include "content/public/browser/navigation_controller.h"
 #include "content/public/browser/navigation_entry.h"
@@ -28,7 +28,7 @@ namespace {
 const ProfileId kWork =
     ProfileId::FromString("22222222-2222-4222-8222-222222222222");
 
-class ProfileReopenTest : public BrowserWithTestWindowTest {
+class ProfileReopenTest : public arcium::test::BrowserUnitTest {
  protected:
   TabStripModel* strip() { return browser()->tab_strip_model(); }
 

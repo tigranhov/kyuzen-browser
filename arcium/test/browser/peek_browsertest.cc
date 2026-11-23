@@ -158,7 +158,7 @@ IN_PROC_BROWSER_TEST_F(PeekTest, GoingToAnotherTabPutsThePeekAway) {
   // A second tab to go to, beside the pinned one.
   ASSERT_TRUE(ui_test_utils::NavigateToURLWithDisposition(
       browser(), embedded_test_server()->GetURL("c.test", "/title3.html"),
-      WindowOpenDisposition::NEW_FOREGROUND_TAB,
+      WindowOpenDisposition::kNewForegroundTab,
       ui_test_utils::BROWSER_TEST_WAIT_FOR_LOAD_STOP));
   // Back to the pinned tab, and off its home from there.
   browser()->tab_strip_model()->ActivateTabAt(0);

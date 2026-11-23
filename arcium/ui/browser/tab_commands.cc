@@ -145,8 +145,8 @@ bool CloseTodayTabs(TabStripModel* strip,
 
 }  // namespace
 
-bool HandleTabCommand(Browser* browser, int command_id) {
-  TabStripModel* strip = browser ? browser->tab_strip_model() : nullptr;
+bool HandleTabCommand(BrowserWindowInterface* browser, int command_id) {
+  TabStripModel* strip = browser ? browser->GetTabStripModel() : nullptr;
   SpaceSwitcher* switcher =
       strip ? SpaceSwitcher::FromTabStripModel(strip) : nullptr;
   // No sidebar, no spaces, and every one of these is Chromium's own. The

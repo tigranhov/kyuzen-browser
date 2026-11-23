@@ -14,12 +14,13 @@
 #include "arcium/browser/model/space.h"
 #include "arcium/browser/model/tab_entry.h"
 #include "arcium/browser/tab_binding.h"
+#include "arcium/test/browser_unit_test.h"
 #include "arcium/ui/sidebar/sidebar_model.h"
 #include "base/test/bind.h"
 #include "chrome/browser/ui/browser.h"
+#include "chrome/browser/ui/browser_ui_controller/browser_ui_controller.h"
 #include "chrome/browser/ui/tabs/tab_enums.h"
 #include "chrome/browser/ui/tabs/tab_strip_model.h"
-#include "chrome/test/base/browser_with_test_window_test.h"
 #include "chrome/test/base/test_browser_window.h"
 #include "components/tabs/public/tab_interface.h"
 #include "content/public/browser/web_contents.h"
@@ -47,7 +48,7 @@ class CountingBrowserWindow : public TestBrowserWindow {
   int activate_count = 0;
 };
 
-class SidebarTabModelTest : public BrowserWithTestWindowTest {
+class SidebarTabModelTest : public arcium::test::BrowserUnitTest {
  protected:
   // Browser batches a navigation's UI updates and delivers them from a task
   // it posts 200 ms out (kUIUpdateCoalescingTime,
@@ -62,7 +63,8 @@ class SidebarTabModelTest : public BrowserWithTestWindowTest {
   // drains this too. Only the tests that count need it; the rest are left on
   // stock timing.
   void MakeBrowserUiUpdatesImmediate() {
-    browser()->set_update_ui_immediately_for_testing();
+    BrowserUiController::From(browser())
+        ->set_update_ui_immediately_for_testing();
   }
 
   TabStripModel* strip() { return browser()->tab_strip_model(); }
@@ -735,7 +737,7 @@ TEST_F(SidebarTabModelTest, TwoWindowsOverOneModelBothShowTheEntry) {
   const EntryId id = model_a->rows()[0].entry_id;
 
   std::unique_ptr<Browser> browser_b =
-      CreateBrowser(profile(), browser()->type(), /*hosted_app=*/false);
+      CreateBrowser(profile(), browser()->GetType(), /*hosted_app=*/false);
   SidebarTabModel model_b(browser_b->tab_strip_model(), &arcium_model_,
                           &binding_);
 
@@ -802,7 +804,7 @@ TEST_F(SidebarTabModelTest, AnEntryStaysWarmWhenItsTabMovesToAnotherWindow) {
   ASSERT_FALSE(model_a->rows()[0].is_cold);
 
   std::unique_ptr<Browser> browser_b =
-      CreateBrowser(profile(), browser()->type(), /*hosted_app=*/false);
+      CreateBrowser(profile(), browser()->GetType(), /*hosted_app=*/false);
   SidebarTabModel model_b(browser_b->tab_strip_model(), &arcium_model_,
                           &binding_);
 
@@ -844,7 +846,7 @@ TEST_F(SidebarTabModelTest, ActivatingAnEntryHeldByAnotherWindowDoesNotSteal) {
   ASSERT_EQ(0, counting_window()->activate_count);
 
   std::unique_ptr<Browser> browser_b =
-      CreateBrowser(profile(), browser()->type(), /*hosted_app=*/false);
+      CreateBrowser(profile(), browser()->GetType(), /*hosted_app=*/false);
   AddTab(browser_b.get(), GURL("https://b.example/"));
   SidebarTabModel model_b(browser_b->tab_strip_model(), &arcium_model_,
                           &binding_);

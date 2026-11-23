@@ -31,7 +31,8 @@ bool OpenOutsideLinks(const std::vector<GURL>& urls) {
     }
   }
   BrowserView* browser_view = LastActiveSidebarWindow();
-  Browser* browser = browser_view ? browser_view->browser() : nullptr;
+  BrowserWindowInterface* browser =
+      browser_view ? browser_view->browser() : nullptr;
   if (!browser) {
     return false;
   }

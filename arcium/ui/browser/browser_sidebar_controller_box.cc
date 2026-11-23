@@ -193,13 +193,13 @@ void BrowserSidebarController::DestroyCommandBox() {
   suggestion_source_.reset();
 }
 
-bool HandleFocusLocationCommand(Browser* browser) {
+bool HandleFocusLocationCommand(BrowserWindowInterface* browser) {
   BrowserView* browser_view = BrowserView::GetBrowserViewForBrowser(browser);
   if (!browser_view || !browser_view->arcium_sidebar()) {
     return false;
   }
   content::WebContents* contents =
-      browser->tab_strip_model()->GetActiveWebContents();
+      browser->GetTabStripModel()->GetActiveWebContents();
   // The whole address, not the domain the pill shows: this key exists to
   // replace or edit what is there, and half an address is neither.
   std::u16string text;
@@ -210,7 +210,7 @@ bool HandleFocusLocationCommand(Browser* browser) {
   return true;
 }
 
-bool HandleNewTabCommand(Browser* browser) {
+bool HandleNewTabCommand(BrowserWindowInterface* browser) {
   BrowserView* browser_view = BrowserView::GetBrowserViewForBrowser(browser);
   if (!browser_view || !browser_view->arcium_sidebar()) {
     return false;

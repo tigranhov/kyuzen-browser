@@ -26,10 +26,10 @@
 #include "url/gurl.h"
 
 // Shared by every test that needs tabs in known spaces: kept general and
-// header-only so nobody re-derives BrowserWithTestWindowTest::AddTab's
+// header-only so nobody re-derives BrowserUnitTest::AddTab's
 // append-at-index-0-in-the-foreground quirk on their own.
 //
-// BrowserWithTestWindowTest::AddTab inserts at index 0 in the foreground, so
+// BrowserUnitTest::AddTab inserts at index 0 in the foreground, so
 // a test built on it cannot both append tabs in a known order and tag them
 // only after they land -- the latter also bypasses SpaceSwitcher's adoption
 // rule, which only sees a tag that was already there when the tab arrived.

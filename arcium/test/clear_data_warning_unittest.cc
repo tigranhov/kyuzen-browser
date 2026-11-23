@@ -9,9 +9,9 @@
 
 #include "arcium/browser/arcium_profile_state.h"
 #include "arcium/browser/model/arcium_model.h"
+#include "arcium/test/browser_unit_test.h"
 #include "base/functional/bind.h"
 #include "base/test/bind.h"
-#include "chrome/test/base/browser_with_test_window_test.h"
 #include "content/public/browser/web_contents.h"
 #include "content/public/test/web_contents_tester.h"
 #include "testing/gtest/include/gtest/gtest.h"
@@ -19,12 +19,12 @@
 namespace arcium {
 namespace {
 
-class ClearDataWarningTest : public BrowserWithTestWindowTest {
+class ClearDataWarningTest : public arcium::test::BrowserUnitTest {
  protected:
   void TearDown() override {
     SetClearDataWarningAnswerForTesting(std::nullopt);
     settings_page_.reset();
-    BrowserWithTestWindowTest::TearDown();
+    arcium::test::BrowserUnitTest::TearDown();
   }
 
   // A bare WebContents standing in for the tab showing Clear browsing data.

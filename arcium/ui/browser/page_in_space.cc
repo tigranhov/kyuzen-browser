@@ -28,7 +28,7 @@
 
 namespace arcium {
 
-content::WebContents* OpenPageInSpace(Browser* browser,
+content::WebContents* OpenPageInSpace(BrowserWindowInterface* browser,
                                       SpaceId space,
                                       const content::OpenURLParams& params,
                                       LoosePageKind kind) {
@@ -66,7 +66,8 @@ content::WebContents* OpenPageInSpace(Browser* browser,
   return contents;
 }
 
-void BringPageToScreen(Browser* browser, content::WebContents* contents) {
+void BringPageToScreen(BrowserWindowInterface* browser,
+                       content::WebContents* contents) {
   if (!browser || !contents) {
     return;
   }
@@ -93,7 +94,7 @@ void BringPageToScreen(Browser* browser, content::WebContents* contents) {
   }
 }
 
-void OpenUrlInRoutedSpace(Browser* browser, const GURL& url) {
+void OpenUrlInRoutedSpace(BrowserWindowInterface* browser, const GURL& url) {
   if (!browser) {
     return;
   }
@@ -110,7 +111,7 @@ void OpenUrlInRoutedSpace(Browser* browser, const GURL& url) {
   // space with no tabs opens a blank tab, which the page would then sit
   // beside.
   content::OpenURLParams params(url, content::Referrer(),
-                                WindowOpenDisposition::NEW_FOREGROUND_TAB,
+                                WindowOpenDisposition::kNewForegroundTab,
                                 ui::PAGE_TRANSITION_TYPED,
                                 /*is_renderer_initiated=*/false);
   if (content::WebContents* contents =
@@ -119,7 +120,8 @@ void OpenUrlInRoutedSpace(Browser* browser, const GURL& url) {
   }
 }
 
-void ClosePage(Browser* browser, content::WebContents* contents) {
+void ClosePage(BrowserWindowInterface* browser,
+               content::WebContents* contents) {
   if (!browser || !contents) {
     return;
   }

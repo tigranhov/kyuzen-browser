@@ -1,0 +1,25 @@
+Seam: components/strings/BUILD.gn, grit_strings("components_branded_strings"),
+      its inputs.
+Why: Chromium 158 lists the branded component strings' translations as build
+     inputs named after the brand, components_<brand>_strings_<locale>.xtb.
+     components_arcium_strings.grd has always read Chromium's own
+     translations, components_chromium_strings_<locale>.xtb, so the build
+     stopped on 81 inputs that do not exist. The inputs now name the files
+     the .grd actually reads.
+Delegates to: nothing. This patch carries no call -- it is GN wiring.
+
+diff --git a/components/strings/BUILD.gn b/components/strings/BUILD.gn
+index e96b67aaa0..e310ebbd2d 100644
+--- a/components/strings/BUILD.gn
++++ b/components/strings/BUILD.gn
+@@ -132,7 +132,9 @@ grit_strings("components_branded_strings") {
+   source = "../components_${branding_path_product}_strings.grd"
+   inputs = process_file_template(
+           xtb_locales,
+-          [ "components_${branding_path_product}_strings_{{source_name_part}}.xtb" ])
++          # Arcium: components_arcium_strings.grd reads Chromium's own
++          # translations.
++          [ "components_chromium_strings_{{source_name_part}}.xtb" ])
+   outputs = [ "grit/components_branded_strings.h" ]
+ }
+ 

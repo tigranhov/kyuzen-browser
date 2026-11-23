@@ -9,10 +9,10 @@ Why: GN wiring for patch 0190. The hook includes an //arcium/browser header,
 Delegates to: nothing. GN wiring carries no call.
 
 diff --git a/chrome/browser/net/BUILD.gn b/chrome/browser/net/BUILD.gn
-index 8714075472..c20af2edb3 100644
+index d46845bbd8..86b7b79850 100644
 --- a/chrome/browser/net/BUILD.gn
 +++ b/chrome/browser/net/BUILD.gn
-@@ -159,6 +159,10 @@ source_set("impl") {
+@@ -173,6 +173,10 @@ source_set("impl") {
  
    deps = [
      ":key_pinning_proto",
@@ -21,5 +21,5 @@ index 8714075472..c20af2edb3 100644
 +    # arcium/browser/profile_partition.h.
 +    "//arcium/browser",
      "//base:build_time",
+     "//build/config/linux/dbus:buildflags",
      "//chrome/browser:browser_features",
-     "//chrome/browser:browser_process",

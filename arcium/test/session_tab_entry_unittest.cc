@@ -18,11 +18,11 @@
 #include "arcium/browser/model/tab_entry.h"
 #include "arcium/browser/tab_binding.h"
 #include "arcium/browser/tab_space.h"
+#include "arcium/test/browser_unit_test.h"
 #include "base/files/scoped_temp_dir.h"
 #include "chrome/browser/profiles/profile.h"
 #include "chrome/browser/ui/browser.h"
 #include "chrome/browser/ui/tabs/tab_strip_model.h"
-#include "chrome/test/base/browser_with_test_window_test.h"
 #include "components/os_crypt/async/browser/test_utils.h"
 #include "components/sessions/core/command_storage_manager.h"
 #include "components/sessions/core/command_storage_manager_delegate.h"
@@ -52,10 +52,10 @@ std::string PayloadOf(const sessions::SessionCommand& command) {
                      contents.size());
 }
 
-class SessionTabEntryTest : public BrowserWithTestWindowTest {
+class SessionTabEntryTest : public arcium::test::BrowserUnitTest {
  public:
   void SetUp() override {
-    BrowserWithTestWindowTest::SetUp();
+    arcium::test::BrowserUnitTest::SetUp();
     ASSERT_TRUE(temp_dir_.CreateUniqueTempDir());
     os_crypt_async_ = os_crypt_async::GetTestOSCryptAsyncForTesting(true);
     command_storage_manager_ =
@@ -68,7 +68,7 @@ class SessionTabEntryTest : public BrowserWithTestWindowTest {
   void TearDown() override {
     command_storage_manager_.reset();
     task_environment()->RunUntilIdle();
-    BrowserWithTestWindowTest::TearDown();
+    arcium::test::BrowserUnitTest::TearDown();
   }
 
  protected:

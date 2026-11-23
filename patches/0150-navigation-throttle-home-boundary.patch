@@ -13,7 +13,7 @@ land inside this hunk's context and break this patch's already-applied check
 on every scripts/sync after the first. See patches/README.md.
 
 diff --git a/chrome/browser/chrome_content_browser_client_navigation_throttles.cc b/chrome/browser/chrome_content_browser_client_navigation_throttles.cc
-index 8de81338cc..252e0f5814 100644
+index 1dc3fdf54f..97bbc43a52 100644
 --- a/chrome/browser/chrome_content_browser_client_navigation_throttles.cc
 +++ b/chrome/browser/chrome_content_browser_client_navigation_throttles.cc
 @@ -4,6 +4,8 @@
@@ -25,9 +25,9 @@ index 8de81338cc..252e0f5814 100644
  #include "base/command_line.h"
  #include "base/feature_list.h"
  #include "build/build_config.h"
-@@ -485,6 +487,7 @@
-   NewTabPageNavigationThrottle::MaybeCreateAndAdd(registry);
+@@ -503,6 +505,7 @@ void CreateAndAddChromeThrottlesForNavigation(
  
+ #if !BUILDFLAG(IS_ANDROID)
    web_app::TabbedWebAppNavigationThrottle::MaybeCreateAndAdd(registry);
 +  arcium::HomeBoundaryThrottle::MaybeCreateAndAdd(registry);
  

@@ -39,7 +39,7 @@ Delegates to: nothing. This patch carries no call -- it is branding, version
      identifier beside them.
 
 diff --git a/chrome/BUILD.gn b/chrome/BUILD.gn
-index a33fe738ba..500f14ff80 100644
+index 06bfcf5a90..c3d75d6e23 100644
 --- a/chrome/BUILD.gn
 +++ b/chrome/BUILD.gn
 @@ -3,6 +3,9 @@
@@ -52,7 +52,7 @@ index a33fe738ba..500f14ff80 100644
  import("//build/config/chromeos/args.gni")
  import("//build/config/compiler/compiler.gni")
  import("//build/config/compiler/pgo/pgo.gni")
-@@ -508,6 +511,9 @@ if (is_win) {
+@@ -525,6 +528,9 @@ if (is_win) {
        "--scm=1",
        "--bundle_id=$chrome_mac_bundle_id",
      ]
@@ -62,7 +62,7 @@ index a33fe738ba..500f14ff80 100644
      if (enable_updater) {
        args += [ "--privileged_helper_id=$privileged_helper_name" ]
        if (is_chrome_branded) {
-@@ -531,6 +537,8 @@ if (is_win) {
+@@ -548,6 +554,8 @@ if (is_win) {
        "CHROMIUM_BUNDLE_ID=$chrome_mac_bundle_id",
        "CHROMIUM_SHORT_NAME=$chrome_product_short_name",
        "CHROMIUM_CREATOR=$chrome_mac_creator_code",
@@ -70,16 +70,16 @@ index a33fe738ba..500f14ff80 100644
 +      "KYUZEN_UPDATE_PUBLIC_KEY=$kyuzen_update_public_key",
      ]
  
-     sources = [ "app/chrome_exe_main_mac.cc" ]
-@@ -541,6 +549,7 @@ if (is_win) {
+     sources = [ "app/chrome_exe_main_mac.c" ]
+@@ -571,6 +579,7 @@ if (is_win) {
        ":chrome_app_strings_bundle_data",
        ":chrome_resources",
        ":chrome_versioned_bundle_data",
 +      "//arcium/browser/update:sparkle_in_bundle",
-       "//base:compiler_specific",
-       "//base/allocator:early_zone_registration_apple",
-       "//build:branding_buildflags",
-@@ -649,12 +658,13 @@ if (is_win) {
+     ]
+ 
+     if (enable_updater) {
+@@ -687,12 +696,13 @@ if (is_win) {
    }
  
    bundle_data("chrome_app_icon") {

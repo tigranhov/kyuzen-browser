@@ -11,11 +11,11 @@
 #include "arcium/browser/model/entry_id.h"
 #include "arcium/browser/model/tab_entry.h"
 #include "arcium/browser/tab_binding.h"
+#include "arcium/test/browser_unit_test.h"
 #include "arcium/ui/browser/sidebar_tab_model.h"
 #include "arcium/ui/sidebar/sidebar_model.h"
 #include "chrome/browser/ui/browser.h"
 #include "chrome/browser/ui/tabs/tab_strip_model.h"
-#include "chrome/test/base/browser_with_test_window_test.h"
 #include "components/tabs/public/tab_interface.h"
 #include "content/public/browser/navigation_controller.h"
 #include "content/public/browser/navigation_entry.h"
@@ -28,7 +28,7 @@
 namespace arcium {
 namespace {
 
-class UnloadedRowsTest : public BrowserWithTestWindowTest {
+class UnloadedRowsTest : public arcium::test::BrowserUnitTest {
  protected:
   TabStripModel* strip() { return browser()->tab_strip_model(); }
 

@@ -182,7 +182,6 @@ class SidebarTabModel : public SidebarModel,
       const TabStripSelectionChange& selection) override;
   void OnSplitTabChanged(const SplitTabChange& change) override;
   void OnTabChangedAt(tabs::TabInterface* tab,
-                      int index,
                       TabChangeType change_type) override;
   void OnTabPinnedStateChanged(tabs::TabInterface* tab, int index) override;
   void OnTabStripModelDestroyed(TabStripModel* tab_strip_model) override;

@@ -16,7 +16,7 @@ Delegates to: arcium/common/product_version.cc (arcium::AboutVersionText) and
      The GN deps both need are in patch 0191.
 
 diff --git a/chrome/browser/ui/webui/settings/settings_localized_strings_provider.cc b/chrome/browser/ui/webui/settings/settings_localized_strings_provider.cc
-index c4d16f1490..7670f2c5cc 100644
+index 0bdda85eaa..61450313ef 100644
 --- a/chrome/browser/ui/webui/settings/settings_localized_strings_provider.cc
 +++ b/chrome/browser/ui/webui/settings/settings_localized_strings_provider.cc
 @@ -4,6 +4,9 @@
@@ -28,8 +28,8 @@ index c4d16f1490..7670f2c5cc 100644
 +
  #include <string>
  
- #include "base/command_line.h"
-@@ -339,9 +342,10 @@ void AddAboutStrings(content::WebUIDataSource* html_source, Profile* profile) {
+ #include "base/check_deref.h"
+@@ -367,9 +370,10 @@ void AddAboutStrings(content::WebUIDataSource* html_source, Profile* profile) {
        l10n_util::GetStringUTF16(IDS_SETTINGS_UPGRADE_UP_TO_DATE));
  #endif
  

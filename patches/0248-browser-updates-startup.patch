@@ -9,7 +9,7 @@ Why: the updater belongs to the browser process rather than to any window,
 Delegates to: arcium/ui/browser/browser_updates.cc (arcium::BrowserUpdates).
 
 diff --git a/chrome/browser/chrome_browser_main.cc b/chrome/browser/chrome_browser_main.cc
-index 21d499a926..fba1ae2ca9 100644
+index 9aa6f338c7..74910162d7 100644
 --- a/chrome/browser/chrome_browser_main.cc
 +++ b/chrome/browser/chrome_browser_main.cc
 @@ -224,6 +224,7 @@
@@ -17,10 +17,10 @@ index 21d499a926..fba1ae2ca9 100644
  #include <Security/Security.h>
  
 +#include "arcium/ui/browser/browser_updates.h"
+ #include "chrome/browser/infobars/browser_infobar_manager.h"
+ #include "chrome/browser/infobars/infobar_features.h"
  #include "chrome/browser/mac/chrome_browser_main_extra_parts_mac.h"
- #include "chrome/browser/ui/cocoa/keystone_infobar_delegate.h"
- #include "chrome/browser/ui/ui_features.h"
-@@ -804,6 +805,7 @@ std::unique_ptr<content::BrowserMainParts> ChromeBrowserMainParts::Create(
+@@ -822,6 +823,7 @@ std::unique_ptr<content::BrowserMainParts> ChromeBrowserMainParts::Create(
  
  #if BUILDFLAG(IS_MAC)
    main_parts->AddParts(std::make_unique<ChromeBrowserMainExtraPartsMac>());

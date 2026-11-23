@@ -17,13 +17,13 @@
 #include "arcium/browser/model/tab_entry.h"
 #include "arcium/browser/tab_binding.h"
 #include "arcium/browser/tab_space.h"
+#include "arcium/test/browser_unit_test.h"
 #include "arcium/test/space_test_util.h"
 #include "arcium/ui/browser/space_switcher.h"
 #include "base/test/bind.h"
 #include "chrome/browser/ui/browser.h"
 #include "chrome/browser/ui/tabs/tab_strip_model.h"
 #include "chrome/browser/ui/unload_controller.h"
-#include "chrome/test/base/browser_with_test_window_test.h"
 #include "components/tabs/public/tab_interface.h"
 #include "content/public/browser/web_contents.h"
 #include "content/public/test/web_contents_tester.h"
@@ -33,7 +33,7 @@
 namespace arcium {
 namespace {
 
-class SpaceSessionTest : public BrowserWithTestWindowTest {
+class SpaceSessionTest : public arcium::test::BrowserUnitTest {
  protected:
   TabStripModel* strip() { return browser()->tab_strip_model(); }
 

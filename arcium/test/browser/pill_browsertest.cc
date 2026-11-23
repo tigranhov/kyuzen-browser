@@ -40,7 +40,7 @@ namespace {
 
 using PillTest = SidebarUiTest;
 
-LocationBarView* BarOf(Browser* browser) {
+LocationBarView* BarOf(BrowserWindowInterface* browser) {
   return BrowserView::GetBrowserViewForBrowser(browser)->GetLocationBarView();
 }
 
@@ -158,7 +158,8 @@ IN_PROC_BROWSER_TEST_F(PillTest, TheSiteButtonOpensPageInformation) {
   Pill()->SetRevealedForTesting(true);
   views::test::ButtonTestApi(Pill()->site_button_for_testing())
       .NotifyClick(ui::test::TestEvent());
-  EXPECT_TRUE(PageInfoBubbleView::GetPageInfoBubbleForTesting());
+  EXPECT_TRUE(PageInfoBubbleView::GetPageInfoBubbleForTesting(
+      browser()->GetTabStripModel()->GetActiveWebContents()));
 }
 
 }  // namespace

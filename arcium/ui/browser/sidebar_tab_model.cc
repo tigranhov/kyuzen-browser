@@ -498,7 +498,6 @@ void SidebarTabModel::OnSplitTabChanged(const SplitTabChange& change) {
 }
 
 void SidebarTabModel::OnTabChangedAt(tabs::TabInterface* tab,
-                                     int index,
                                      TabChangeType change_type) {
   // Opening one tab reaches here twice: once for the insert, and again about
   // 200ms later when Browser::ProcessPendingUIUpdates flushes the deferred

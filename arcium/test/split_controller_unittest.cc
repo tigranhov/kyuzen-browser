@@ -13,12 +13,12 @@
 #include "arcium/browser/model/space.h"
 #include "arcium/browser/model/tab_entry.h"
 #include "arcium/browser/tab_binding.h"
+#include "arcium/test/browser_unit_test.h"
 #include "arcium/test/space_test_util.h"
 #include "arcium/ui/browser/sidebar_tab_model.h"
 #include "arcium/ui/browser/space_switcher.h"
 #include "chrome/browser/ui/browser.h"
 #include "chrome/browser/ui/tabs/tab_strip_model.h"
-#include "chrome/test/base/browser_with_test_window_test.h"
 #include "components/tabs/public/tab_interface.h"
 #include "content/public/browser/web_contents.h"
 #include "testing/gtest/include/gtest/gtest.h"
@@ -27,14 +27,14 @@
 namespace arcium {
 namespace {
 
-class SplitControllerTest : public BrowserWithTestWindowTest {
+class SplitControllerTest : public arcium::test::BrowserUnitTest {
  protected:
   SplitControllerTest()
-      : BrowserWithTestWindowTest(
+      : arcium::test::BrowserUnitTest(
             content::BrowserTaskEnvironment::TimeSource::MOCK_TIME) {}
 
   void SetUp() override {
-    BrowserWithTestWindowTest::SetUp();
+    arcium::test::BrowserUnitTest::SetUp();
     switcher_ =
         std::make_unique<SpaceSwitcher>(strip(), &arcium_model_, &binding_);
     model_ = std::make_unique<SidebarTabModel>(strip(), &arcium_model_,
@@ -47,7 +47,7 @@ class SplitControllerTest : public BrowserWithTestWindowTest {
     controller_.reset();
     model_.reset();
     switcher_.reset();
-    BrowserWithTestWindowTest::TearDown();
+    arcium::test::BrowserUnitTest::TearDown();
   }
 
   TabStripModel* strip() { return browser()->tab_strip_model(); }

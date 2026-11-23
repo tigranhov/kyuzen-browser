@@ -31,38 +31,39 @@ Delegates to: arcium::StashRestoredEntryId, arcium::BindStashedEntryId.
      here, as that rule allows, keeps both idempotent.
 
 diff --git a/chrome/browser/ui/browser_tabrestore.cc b/chrome/browser/ui/browser_tabrestore.cc
+index f2a9542aea..4c1dfc74f2 100644
 --- a/chrome/browser/ui/browser_tabrestore.cc
 +++ b/chrome/browser/ui/browser_tabrestore.cc
 @@ -8,6 +8,8 @@
  #include <memory>
  #include <utility>
-
+ 
 +#include "arcium/browser/session_tab_entry.h"
 +#include "arcium/browser/tab_space.h"
  #include "base/containers/span.h"
  #include "build/build_config.h"
  #include "chrome/browser/apps/app_service/web_contents_app_id_utils.h"
-@@ -88,6 +90,7 @@
-   glic::RestoreGlicStateFromExtraData(web_contents.get(), extra_data);
+@@ -88,6 +90,7 @@ std::unique_ptr<WebContents> CreateRestoredTab(
+       web_contents.get(), extra_data);
    send_tab_to_self::SendTabToSelfActivationTracker::RestoreFromExtraData(
        web_contents.get(), extra_data);
 +  arcium::StashRestoredEntryId(web_contents.get(), extra_data);
-
+ 
    std::vector<std::unique_ptr<NavigationEntry>> entries =
        ContentSerializedNavigationBuilder::ToNavigationEntries(
-@@ -201,6 +204,7 @@
+@@ -201,6 +204,7 @@ WebContents* AddRestoredTabImpl(std::unique_ptr<WebContents> web_contents,
          tabs::TabInterface::GetFromContents(raw_web_contents);
      TabUIHelper::From(tab_interface)->SetCreatedBySessionRestore(true);
    }
 +  arcium::BindStashedEntryId(raw_web_contents);
-
+ 
    // We set the size of the view here, before Blink does its initial layout.
    // If we don't, the initial layout of background tabs will be performed
-@@ -326,6 +330,7 @@
+@@ -326,6 +330,7 @@ WebContents* ReplaceRestoredTab(
          tabs::TabInterface::GetFromContents(raw_web_contents);
      TabUIHelper::From(tab_interface)->SetCreatedBySessionRestore(true);
    }
 +  arcium::BindStashedEntryId(raw_web_contents);
-
+ 
    tab_strip->CloseWebContentsAt(insertion_index, TabCloseTypes::CLOSE_NONE);
  

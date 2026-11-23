@@ -43,7 +43,7 @@ IN_PROC_BROWSER_TEST_F(StartupRestoreTest,
 
   ui_test_utils::NavigateToURLWithDisposition(
       browser(), PageUrl("a.test", "today"),
-      WindowOpenDisposition::NEW_FOREGROUND_TAB,
+      WindowOpenDisposition::kNewForegroundTab,
       ui_test_utils::BROWSER_TEST_WAIT_FOR_LOAD_STOP);
   FlushSessionAndModel();
 }

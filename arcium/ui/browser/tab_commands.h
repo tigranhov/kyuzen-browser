@@ -5,7 +5,7 @@
 #ifndef ARCIUM_UI_BROWSER_TAB_COMMANDS_H_
 #define ARCIUM_UI_BROWSER_TAB_COMMANDS_H_
 
-class Browser;
+class BrowserWindowInterface;
 
 namespace arcium {
 
@@ -17,7 +17,7 @@ namespace arcium {
 // True when Arcium handled `command_id` and Chromium must not; false for a
 // command Arcium does not own, for a window without a sidebar (it has no
 // spaces), and for a close Chromium's own close already does right.
-bool HandleTabCommand(Browser* browser, int command_id);
+bool HandleTabCommand(BrowserWindowInterface* browser, int command_id);
 
 }  // namespace arcium
 

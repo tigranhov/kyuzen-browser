@@ -83,7 +83,7 @@ void ReopenTabInProfile(TabStripModel* strip,
   // Inside the tab: the handle, the entry binding and the selection all
   // stay, and the tab strip reports a replacement rather than a close.
   std::unique_ptr<content::WebContents> discarded =
-      strip->DiscardWebContentsAt(index, std::move(new_contents));
+      strip->DiscardWebContents(old_contents, std::move(new_contents));
   discarded.reset();
   if (was_on_screen) {
     strip->GetWebContentsAt(index)->GetController().LoadIfNecessary();

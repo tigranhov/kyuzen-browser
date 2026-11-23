@@ -13,7 +13,7 @@
 #include "content/public/browser/web_contents_observer.h"
 #include "ui/views/widget/widget_observer.h"
 
-class Browser;
+class BrowserWindowInterface;
 class GURL;
 
 namespace views {
@@ -41,7 +41,9 @@ class OutsideLinkWindow : public views::WidgetObserver,
  public:
   // Opens `url` in `space`'s storage and shows it. Does nothing, and opens
   // nothing, when the window has no such space.
-  static void Open(Browser* browser, SpaceId space, const GURL& url);
+  static void Open(BrowserWindowInterface* browser,
+                   SpaceId space,
+                   const GURL& url);
 
   // How many are on screen. For tests, and for the cascade.
   static size_t CountForTesting();
@@ -67,7 +69,7 @@ class OutsideLinkWindow : public views::WidgetObserver,
   void WebContentsDestroyed() override;
 
  private:
-  OutsideLinkWindow(Browser* browser,
+  OutsideLinkWindow(BrowserWindowInterface* browser,
                     content::WebContents* page,
                     const std::u16string& space_name,
                     const GURL& url,
@@ -77,7 +79,7 @@ class OutsideLinkWindow : public views::WidgetObserver,
   // never called straight from a view or a widget callback.
   void DeleteSoon();
 
-  base::WeakPtr<Browser> browser_;
+  base::WeakPtr<BrowserWindowInterface> browser_;
   std::unique_ptr<views::WidgetDelegate> delegate_;
   std::unique_ptr<views::Widget> widget_;
   raw_ptr<views::WebView> web_view_ = nullptr;

@@ -12,12 +12,13 @@
 #include "arcium/browser/model/folder.h"
 #include "arcium/browser/model/space.h"
 #include "arcium/browser/tab_binding.h"
+#include "arcium/test/browser_unit_test.h"
 #include "arcium/ui/browser/sidebar_tab_model.h"
 #include "arcium/ui/playground/fake_sidebar_model.h"
 #include "arcium/ui/sidebar/sidebar_model.h"
 #include "chrome/browser/ui/browser.h"
+#include "chrome/browser/ui/browser_ui_controller/browser_ui_controller.h"
 #include "chrome/browser/ui/tabs/tab_strip_model.h"
-#include "chrome/test/base/browser_with_test_window_test.h"
 #include "testing/gtest/include/gtest/gtest.h"
 #include "url/gurl.h"
 
@@ -26,7 +27,7 @@ namespace {
 
 // The folder half of the sidebar interface. Kept apart from
 // sidebar_tab_model_unittest.cc so neither file grows past reading size.
-class SidebarFoldersTest : public BrowserWithTestWindowTest {
+class SidebarFoldersTest : public arcium::test::BrowserUnitTest {
  protected:
   TabStripModel* strip() { return browser()->tab_strip_model(); }
 
@@ -43,7 +44,8 @@ class SidebarFoldersTest : public BrowserWithTestWindowTest {
   // RunUntilIdle that drains everything else drains this too. Only the test
   // that counts needs it; the rest stay on stock timing.
   void MakeBrowserUiUpdatesImmediate() {
-    browser()->set_update_ui_immediately_for_testing();
+    BrowserUiController::From(browser())
+        ->set_update_ui_immediately_for_testing();
   }
 
   std::unique_ptr<SidebarTabModel> MakeModel() {

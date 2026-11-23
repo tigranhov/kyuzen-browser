@@ -1,13 +1,16 @@
 # Chromium-side adapters for the Arcium sidebar. Includes chrome/browser/ui
-# headers without depending on that target: //chrome/browser/ui:ui depends on
-# this one and lists it in allow_circular_includes_from (patch 0010). A dep in
-# both directions would be a GN dependency cycle.
+# headers without depending on their targets: browser_view, in
+# //chrome/browser/ui/views/frame, depends on this one (patch 0010), so a dep
+# back would be a GN dependency cycle. The headers are found through the
+# include path; only `gn check` objects to that, and no Arcium build runs it.
 source_set("browser") {
   sources = [
     "archive_service.cc",
     "archive_service.h",
     "box_commands.cc",
     "box_commands.h",
+    "browser_command.cc",
+    "browser_command.h",
     "browser_sidebar_controller.cc",
     "browser_sidebar_controller.h",
     "browser_sidebar_controller_box.cc",
@@ -83,9 +86,8 @@ source_set("browser") {
 
   # Public: this target's own headers include tab_binding.h, archive_store.h
   # and arcium_model.h, so anything that includes them needs //arcium/browser
-  # too. //chrome/browser/ui:ui is such a target twice over — browser_view.cc
-  # through browser_sidebar_controller.h, and browser_tabrestore.cc directly,
-  # for patch 0120's hook.
+  # too. browser_view.cc is such a file, through browser_sidebar_controller.h,
+  # and so is browser_tabrestore.cc, directly, for patch 0120's hook.
   public_deps = [
     "//arcium/browser",
     "//arcium/browser/model",
@@ -96,9 +98,9 @@ source_set("browser") {
   ]
 
   # FaviconServiceFactory is included the same way the chrome/browser/ui
-  # headers above are: through the circular-includes allowance, not through a
-  # dep. Depending on //chrome/browser/favicon drags in the profile and
-  # history graphs and is the dependency direction patch 0010 exists to avoid.
+  # headers above are: through the include path, not through a dep. Depending
+  # on //chrome/browser/favicon drags in the profile and history graphs and is
+  # the dependency direction patch 0010 exists to avoid.
   deps = [
     "//arcium/browser:profile_defaults",
     "//arcium/browser/import",
@@ -118,16 +120,16 @@ source_set("browser") {
     "//ui/shell_dialogs",
 
     # SessionServiceFactory, for the rebuild nudge. This target is reachable
-    # from //chrome/browser/ui:ui but does not reach back to it, so the dep
-    # is not part of that cycle.
+    # from browser_view but does not reach back to it, so the dep is not part
+    # of that cycle.
     "//chrome/browser/sessions",
     "//chrome/browser/ui/color:color_headers",
 
-    # SecurityStateTabHelper, which is what decides whether the pill wears a
-    # warning. //chrome/browser/ui/page_info is reached the same way the
-    # chrome/browser/ui headers above are, through the circular-includes
-    # allowance rather than a dep.
-    "//components/security_state/content",
+    # The page's security level, which decides whether the pill wears a
+    # warning. Chromium 158 replaced SecurityStateTabHelper with a function
+    # that reads the level from the page on each call.
+    "//chrome/browser/ssl",
+    "//components/security_state/core",
 
     # prefs::kShouldGarbageCollectStoragePartitions, which a profile's
     # deletion sets when its partition is still in use.

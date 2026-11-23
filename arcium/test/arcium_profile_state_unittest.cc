@@ -12,6 +12,7 @@
 #include "arcium/browser/model/tab_entry.h"
 #include "arcium/browser/model_store.h"
 #include "arcium/browser/tab_binding.h"
+#include "arcium/test/browser_unit_test.h"
 #include "base/files/file_util.h"
 #include "base/functional/bind.h"
 #include "base/test/scoped_feature_list.h"
@@ -19,7 +20,6 @@
 #include "chrome/browser/profiles/profile.h"
 #include "chrome/browser/ui/browser.h"
 #include "chrome/browser/ui/tabs/tab_strip_model.h"
-#include "chrome/test/base/browser_with_test_window_test.h"
 #include "components/segmentation_platform/public/features.h"
 #include "components/tabs/public/tab_interface.h"
 #include "testing/gtest/include/gtest/gtest.h"
@@ -28,10 +28,10 @@
 namespace arcium {
 namespace {
 
-class ArciumProfileStateTest : public BrowserWithTestWindowTest {
+class ArciumProfileStateTest : public arcium::test::BrowserUnitTest {
  public:
   ArciumProfileStateTest()
-      : BrowserWithTestWindowTest(
+      : arcium::test::BrowserUnitTest(
             base::test::TaskEnvironment::TimeSource::MOCK_TIME) {
     // Moving the clock wakes the segmentation platform, which parks a task
     // runner in a process-global object and makes the next test in the binary

@@ -3,11 +3,11 @@ Why: Arcium colour ids must resolve in every browser ColorProvider.
 Delegates to: arcium/ui/sidebar/sidebar_colors.cc
 
 diff --git a/chrome/browser/ui/color/BUILD.gn b/chrome/browser/ui/color/BUILD.gn
-index bc471f6f7d..8d1bbd8e17 100644
+index a73bb08210..ee3872343b 100644
 --- a/chrome/browser/ui/color/BUILD.gn
 +++ b/chrome/browser/ui/color/BUILD.gn
-@@ -50,6 +50,7 @@ source_set("mixers") {
-   configs += [ "//build/config/compiler:wexit_time_destructors" ]
+@@ -48,6 +48,7 @@ source_set("mixers") {
+   ]
  
    deps = [
 +    "//arcium/ui/sidebar",
@@ -15,7 +15,7 @@ index bc471f6f7d..8d1bbd8e17 100644
      "//build:branding_buildflags",
      "//chrome/app/theme:theme_resources",
 diff --git a/chrome/browser/ui/color/chrome_color_mixers.cc b/chrome/browser/ui/color/chrome_color_mixers.cc
-index 9698e807b1..f2c7f10e27 100644
+index 8432f49468..77e7a4342f 100644
 --- a/chrome/browser/ui/color/chrome_color_mixers.cc
 +++ b/chrome/browser/ui/color/chrome_color_mixers.cc
 @@ -3,6 +3,7 @@
@@ -26,7 +26,7 @@ index 9698e807b1..f2c7f10e27 100644
  
  #include <memory>
  #include <string_view>
-@@ -73,6 +74,7 @@ void AddChromeColorMixers(ui::ColorProvider* provider,
+@@ -87,6 +88,7 @@ void AddChromeColorMixers(ui::ColorProvider* provider,
  
    // Must be the last one in order to override other mixer colors.
    AddNativeChromeColorMixer(provider, key);

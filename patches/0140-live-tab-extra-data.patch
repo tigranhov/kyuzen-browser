@@ -13,14 +13,16 @@ Why: a tab closed while the browser is running goes to the TabRestoreService
      chrome::AddRestoredTab, which patch 0120 already hooks.
 
      No GN wiring: browser_live_tab_context.cc builds in
-     //chrome/browser/ui:ui, which reaches //arcium/browser through patch
-     0010's dep on //arcium/ui/browser and that target's public_deps.
+     //chrome/browser/ui:browser_live_tab_context_impl, which reaches
+     //arcium/browser through the include path and the final link, as
+     patch 0010's header explains.
 Delegates to: arcium::PopulateTabEntryExtraData.
 
 diff --git a/chrome/browser/ui/browser_live_tab_context.cc b/chrome/browser/ui/browser_live_tab_context.cc
+index cc8786f0d1..09c42589d3 100644
 --- a/chrome/browser/ui/browser_live_tab_context.cc
 +++ b/chrome/browser/ui/browser_live_tab_context.cc
-@@ -9,6 +9,7 @@
+@@ -10,6 +10,7 @@
  #include <optional>
  #include <utility>
  
@@ -28,12 +30,11 @@ diff --git a/chrome/browser/ui/browser_live_tab_context.cc b/chrome/browser/ui/b
  #include "base/check_deref.h"
  #include "base/strings/string_number_conversions.h"
  #include "base/strings/to_string.h"
-@@ -160,6 +161,8 @@
- 
-   glic::PopulateGlicExtraData(tab_strip_model_->GetTabAtIndex(index),
-                               &extra_data);
-+  arcium::PopulateTabEntryExtraData(tab_strip_model_->GetTabAtIndex(index),
-+                                   &extra_data);
+@@ -207,6 +208,7 @@ std::map<std::string, std::string> BrowserLiveTabContext::GetExtraDataForTab(
+               &browser_.get())) {
+     extra_data.merge(contextual_tasks_controller->GetTabRestoreData(tab));
+   }
++  arcium::PopulateTabEntryExtraData(tab, &extra_data);
  
    return extra_data;
  }

@@ -139,7 +139,7 @@ HomeBoundaryThrottle::WillStartRequest() {
   }
   content::OpenURLParams params =
       content::OpenURLParams::FromNavigationHandle(handle);
-  params.disposition = WindowOpenDisposition::NEW_FOREGROUND_TAB;
+  params.disposition = WindowOpenDisposition::kNewForegroundTab;
   // Clearing this puts the new navigation in a new tab rather than in the
   // frame of the original navigation. It is not what leaves the new tab
   // without a scripting opener -- OpenURLParams carries no scripting-opener

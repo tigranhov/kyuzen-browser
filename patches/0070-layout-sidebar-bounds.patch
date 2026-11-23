@@ -3,7 +3,7 @@ Why: the sidebar is a BrowserView child the layout does not know; position it.
 Delegates to: BrowserSidebarController::LayoutSidebar
 
 diff --git a/chrome/browser/ui/views/frame/layout/browser_view_layout_impl.cc b/chrome/browser/ui/views/frame/layout/browser_view_layout_impl.cc
-index f789176b17..d4e17953aa 100644
+index 144e42bf90..4cf418d8b4 100644
 --- a/chrome/browser/ui/views/frame/layout/browser_view_layout_impl.cc
 +++ b/chrome/browser/ui/views/frame/layout/browser_view_layout_impl.cc
 @@ -3,6 +3,7 @@
@@ -12,9 +12,9 @@ index f789176b17..d4e17953aa 100644
  #include "chrome/browser/ui/views/frame/layout/browser_view_layout_impl.h"
 +#include "chrome/browser/ui/views/frame/browser_view.h"
  
+ #include "base/check.h"
  #include "base/functional/bind.h"
- #include "build/build_config.h"
-@@ -272,6 +273,9 @@ void BrowserViewLayoutImpl::Layout(views::View* host) {
+@@ -280,6 +281,9 @@ void BrowserViewLayoutImpl::Layout(views::View* host) {
    std::move(layout).ApplyLayout(host, [this](views::View* view, bool visible) {
      SetViewVisibility(view, visible);
    });

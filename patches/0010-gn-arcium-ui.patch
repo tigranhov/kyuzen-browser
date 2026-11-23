@@ -1,26 +1,27 @@
-Seam: chrome/browser/ui/BUILD.gn, static_library("ui").
+Seam: chrome/browser/ui/views/frame/BUILD.gn, source_set("browser_view").
 Why: Arcium's browser-side adapters live in //arcium/ui/browser and include
-     browser_view.h; browser_view.cc calls into them. GN needs the cycle allowed.
+     browser_view.h; browser_view.cc calls into them. Chromium 158 dissolved
+     the old static_library("ui") into small source sets, and this is the one
+     that builds browser_view.cc. The other hooked files in chrome/browser/ui
+     reach //arcium through the include path and the final link, as
+     tab_strip_impl's always did.
+
+     Until 152 this patch also allowed the include cycle (the adapters include
+     browser_view.h and browser_view.cc includes them). 158 permits
+     allow_circular_includes_from only for targets on an allowlist in //.gn,
+     and the cycle is one of includes, not of GN deps, which only `gn check`
+     sees and no Arcium build runs, so the allowance is dropped.
 Delegates to: //arcium/ui/browser.
 
-diff --git a/chrome/browser/ui/BUILD.gn b/chrome/browser/ui/BUILD.gn
-index 4ecd2c2579..41c43e1290 100644
---- a/chrome/browser/ui/BUILD.gn
-+++ b/chrome/browser/ui/BUILD.gn
-@@ -459,6 +459,7 @@ static_library("ui") {
-   ]
- 
+diff --git a/chrome/browser/ui/views/frame/BUILD.gn b/chrome/browser/ui/views/frame/BUILD.gn
+index 268324dce9..da40c7107b 100644
+--- a/chrome/browser/ui/views/frame/BUILD.gn
++++ b/chrome/browser/ui/views/frame/BUILD.gn
+@@ -753,6 +753,7 @@ source_set("browser_view") {
+   sources = [ "browser_view.cc" ]
+   public_deps = [ ":browser_view_header" ]
    deps = [
 +    "//arcium/ui/browser",
-     ":browser_element_identifiers",
-     ":browser_otr_state",
-     ":browser_ui_prefs",
-@@ -993,6 +994,8 @@ static_library("ui") {
-   ]
- 
-   allow_circular_includes_from = [
-+    # Arcium: sidebar adapters include browser_view.h and are included by it.
-+    "//arcium/ui/browser",
-     # page_load_metrics's :impl includes headers from //chrome/browser/ui that
-     # can't be split out yet.
-     "//chrome/browser/page_load_metrics:impl",
+     ":app_menu_button",
+     ":browser_frame_view",
+     ":browser_native_widget",

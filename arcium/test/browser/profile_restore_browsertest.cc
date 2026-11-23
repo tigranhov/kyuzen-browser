@@ -35,14 +35,14 @@ IN_PROC_BROWSER_TEST_F(ProfileRestoreTest, PRE_ARestoredTabKeepsItsProfile) {
   AddSpaceOnNewProfile(u"Work", &work_profile);
   ui_test_utils::NavigateToURLWithDisposition(
       browser(), PageUrl("a.test", "one"),
-      WindowOpenDisposition::NEW_FOREGROUND_TAB,
+      WindowOpenDisposition::kNewForegroundTab,
       ui_test_utils::BROWSER_TEST_WAIT_FOR_LOAD_STOP);
   SetCookie(active(), "work");
 
   switcher()->SwitchTo(model()->default_space_id());
   ui_test_utils::NavigateToURLWithDisposition(
       browser(), PageUrl("a.test", "one"),
-      WindowOpenDisposition::NEW_FOREGROUND_TAB,
+      WindowOpenDisposition::kNewForegroundTab,
       ui_test_utils::BROWSER_TEST_WAIT_FOR_LOAD_STOP);
   SetCookie(active(), "default");
   FlushSessionAndModel();
@@ -80,7 +80,7 @@ IN_PROC_BROWSER_TEST_F(ProfileRestoreTest,
   AddSpaceOnNewProfile(u"Work", &work_profile);
   ui_test_utils::NavigateToURLWithDisposition(
       browser(), PageUrl("a.test", "one"),
-      WindowOpenDisposition::NEW_FOREGROUND_TAB,
+      WindowOpenDisposition::kNewForegroundTab,
       ui_test_utils::BROWSER_TEST_WAIT_FOR_LOAD_STOP);
   SetCookie(active(), "work");
   // Leave the window on Default, so the restored Work tab is not the one
@@ -140,7 +140,7 @@ IN_PROC_BROWSER_TEST_F(ProfileRestoreTest,
   AddSpaceOnNewProfile(u"Work", &work_profile);
   ui_test_utils::NavigateToURLWithDisposition(
       browser(), PageUrl("a.test", "one"),
-      WindowOpenDisposition::NEW_FOREGROUND_TAB,
+      WindowOpenDisposition::kNewForegroundTab,
       ui_test_utils::BROWSER_TEST_WAIT_FOR_LOAD_STOP);
   SetCookie(active(), "work");
   switcher()->SwitchTo(model()->default_space_id());
@@ -192,7 +192,7 @@ IN_PROC_BROWSER_TEST_F(ProfileRestoreTest,
   AddSpaceOnNewProfile(u"Work", &work_profile);
   const GURL url = PageUrl("a.test", "one");
   ui_test_utils::NavigateToURLWithDisposition(
-      browser(), url, WindowOpenDisposition::NEW_FOREGROUND_TAB,
+      browser(), url, WindowOpenDisposition::kNewForegroundTab,
       ui_test_utils::BROWSER_TEST_WAIT_FOR_LOAD_STOP);
   SetCookie(active(), "work");
   strip()->CloseWebContentsAt(strip()->active_index(),
@@ -218,7 +218,7 @@ IN_PROC_BROWSER_TEST_F(ProfileRestoreTest, PRE_ASessionCookieSurvivesARestart) {
   AddSpaceOnNewProfile(u"Work", &work_profile);
   ui_test_utils::NavigateToURLWithDisposition(
       browser(), PageUrl("a.test", "one"),
-      WindowOpenDisposition::NEW_FOREGROUND_TAB,
+      WindowOpenDisposition::kNewForegroundTab,
       ui_test_utils::BROWSER_TEST_WAIT_FOR_LOAD_STOP);
   SetCookie(active(), "work", /*session_only=*/true);
   FlushSessionAndModel();

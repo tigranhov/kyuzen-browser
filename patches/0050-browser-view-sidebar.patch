@@ -9,18 +9,18 @@ Why: create the sidebar controller; move the location bar and the pinned
 Delegates to: arcium/ui/browser/browser_sidebar_controller.cc
 
 diff --git a/chrome/browser/ui/views/frame/browser_view.cc b/chrome/browser/ui/views/frame/browser_view.cc
-index cfa9bbe1e0..dcd63b0afe 100644
+index 764e295293..443b370776 100644
 --- a/chrome/browser/ui/views/frame/browser_view.cc
 +++ b/chrome/browser/ui/views/frame/browser_view.cc
-@@ -946,6 +946,7 @@ BrowserView::BrowserView(Browser* browser)
+@@ -965,6 +965,7 @@ BrowserView::BrowserView(BrowserWindowInterface* browser)
+   multi_contents_view_ = AddChildView(std::move(multi_contents_view));
  
-   contents_container_ = AddChildView(std::move(contents_container));
-   set_contents_view(contents_container_);
+   set_contents_view(multi_contents_view_);
 +  arcium_sidebar_ = arcium::BrowserSidebarController::MaybeCreate(this);
  
    // InfoBarContainer needs to be added as a child here for drop-shadow, but
    // needs to come after toolbar in focus order (see EnsureFocusOrder()).
-@@ -1377,6 +1378,9 @@ bool BrowserView::ShouldDrawTabStrokes() const {
+@@ -1437,6 +1438,9 @@ bool BrowserView::ShouldDrawTabStrokes() const {
  }
  
  bool BrowserView::ShouldDrawTabStrip() const {
@@ -29,8 +29,8 @@ index cfa9bbe1e0..dcd63b0afe 100644
 +  }
    // Return false if this window does not normally display a tabstrip or if the
    // tabstrip is currently hidden, e.g. because we're in fullscreen.
-   if (!browser_->SupportsWindowFeature(
-@@ -4570,6 +4574,10 @@ int BrowserView::NonClientHitTest(const gfx::Point& point) {
+   if (!WindowFeatureController::From(browser_)->SupportsWindowFeature(
+@@ -4669,6 +4673,10 @@ int BrowserView::NonClientHitTest(const gfx::Point& point) {
        return HTCLIENT;
      }
  
@@ -38,10 +38,10 @@ index cfa9bbe1e0..dcd63b0afe 100644
 +        arcium_sidebar_->IsPositionInWindowCaption(point)) {
 +      return HTCAPTION;
 +    }
-     // The vertical tabstrip is not part of the overlay in immersive mode and
-     // must be tested separately.
+     // The vertical tabstrip and organizer tray are not part of the overlay in
+     // immersive mode and must be tested separately.
      if (vertical_tab_strip_region_view_ &&
-@@ -4721,6 +4729,11 @@ int BrowserView::NonClientHitTest(const gfx::Point& point) {
+@@ -4830,6 +4838,11 @@ int BrowserView::NonClientHitTest(const gfx::Point& point) {
      }
    }
  
@@ -53,7 +53,7 @@ index cfa9bbe1e0..dcd63b0afe 100644
    // If the point's y coordinate is below the top of the topmost view and
    // otherwise within the bounds of this view, the point is considered to be
    // within the client area.
-@@ -4934,6 +4947,10 @@ void BrowserView::AddedToWidget() {
+@@ -5072,6 +5085,10 @@ void BrowserView::AddedToWidget() {
  #endif
  
    toolbar_->Init();
@@ -65,7 +65,7 @@ index cfa9bbe1e0..dcd63b0afe 100644
    if (omnibox::IsWebUIOmniboxInBrowserViewEnabled()) {
      // When the WebUI Omnibox is embedded directly in the `BrowserView` (instead
 diff --git a/chrome/browser/ui/views/frame/browser_view.h b/chrome/browser/ui/views/frame/browser_view.h
-index a4e53aca6a..8c74e599f6 100644
+index 750e46c97b..240a8cff89 100644
 --- a/chrome/browser/ui/views/frame/browser_view.h
 +++ b/chrome/browser/ui/views/frame/browser_view.h
 @@ -6,6 +6,7 @@
@@ -76,7 +76,7 @@ index a4e53aca6a..8c74e599f6 100644
  #include <memory>
  #include <optional>
  #include <string>
-@@ -624,6 +625,9 @@ class BrowserView : public BrowserWindow,
+@@ -636,6 +637,9 @@ class BrowserView : public BrowserWindow,
  
    BookmarkBarView* GetBookmarkBarView() const;
    LocationBarView* GetLocationBarView() const;
@@ -86,7 +86,7 @@ index a4e53aca6a..8c74e599f6 100644
  
    void ShowIncognitoClearBrowsingDataDialog() override;
  
-@@ -1166,6 +1170,8 @@ class BrowserView : public BrowserWindow,
+@@ -1173,6 +1177,8 @@ class BrowserView : public BrowserWindow,
    std::optional<size_t> horizontal_tab_strip_region_insertion_index_;
    // The Toolbar containing the navigation buttons, menus and the address bar.
    raw_ptr<ToolbarView> toolbar_ = nullptr;

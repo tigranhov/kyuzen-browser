@@ -16,6 +16,7 @@
 #include "arcium/browser/model/entry_id.h"
 #include "arcium/browser/model/tab_entry.h"
 #include "arcium/browser/tab_binding.h"
+#include "arcium/test/browser_unit_test.h"
 #include "arcium/test/space_test_util.h"
 #include "arcium/ui/browser/archive_service.h"
 #include "arcium/ui/browser/sidebar_tab_model.h"
@@ -24,7 +25,6 @@
 #include "base/task/sequenced_task_runner.h"
 #include "chrome/browser/ui/browser.h"
 #include "chrome/browser/ui/tabs/tab_strip_model.h"
-#include "chrome/test/base/browser_with_test_window_test.h"
 #include "components/tabs/public/tab_interface.h"
 #include "content/public/browser/web_contents.h"
 #include "testing/gtest/include/gtest/gtest.h"
@@ -33,10 +33,10 @@
 namespace arcium {
 namespace {
 
-class SpaceWiringTest : public BrowserWithTestWindowTest {
+class SpaceWiringTest : public arcium::test::BrowserUnitTest {
  protected:
   void SetUp() override {
-    BrowserWithTestWindowTest::SetUp();
+    arcium::test::BrowserUnitTest::SetUp();
     ASSERT_TRUE(temp_dir_.CreateUniqueTempDir());
     ASSERT_TRUE(
         archive_store_.Open(temp_dir_.GetPath().AppendASCII("Archive")));
@@ -59,7 +59,7 @@ class SpaceWiringTest : public BrowserWithTestWindowTest {
     archive_.reset();
     sidebar_.reset();
     switcher_.reset();
-    BrowserWithTestWindowTest::TearDown();
+    arcium::test::BrowserUnitTest::TearDown();
   }
 
   TabStripModel* strip() { return browser()->tab_strip_model(); }

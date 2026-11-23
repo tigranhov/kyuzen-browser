@@ -45,7 +45,7 @@ using SidebarTabModelProfilesTest = ProfileBrowserTest;
 // The real SidebarTabModel a window's sidebar draws from, or null if the
 // window has none (it always does here: kArciumSidebar is on by default and
 // every browser this fixture makes is TYPE_NORMAL).
-SidebarTabModel* SidebarModelFor(Browser* browser) {
+SidebarTabModel* SidebarModelFor(BrowserWindowInterface* browser) {
   BrowserView* browser_view = BrowserView::GetBrowserViewForBrowser(browser);
   if (!browser_view || !browser_view->arcium_sidebar()) {
     return nullptr;
@@ -71,7 +71,7 @@ IN_PROC_BROWSER_TEST_F(SidebarTabModelProfilesTest,
   ASSERT_TRUE(sidebar);
   const GURL url = PageUrl("a.test", "one");
   ui_test_utils::NavigateToURLWithDisposition(
-      browser(), url, WindowOpenDisposition::NEW_FOREGROUND_TAB,
+      browser(), url, WindowOpenDisposition::kNewForegroundTab,
       ui_test_utils::BROWSER_TEST_WAIT_FOR_LOAD_STOP);
   SetCookie(active(), "default");
   const int index = strip()->active_index();
@@ -109,7 +109,7 @@ IN_PROC_BROWSER_TEST_F(SidebarTabModelProfilesTest,
   const SpaceId work = AddSpaceOnNewProfile(u"Work", &work_profile);
   const GURL url = PageUrl("a.test", "one");
   ui_test_utils::NavigateToURLWithDisposition(
-      browser(), url, WindowOpenDisposition::NEW_FOREGROUND_TAB,
+      browser(), url, WindowOpenDisposition::kNewForegroundTab,
       ui_test_utils::BROWSER_TEST_WAIT_FOR_LOAD_STOP);
   SetCookie(active(), "work");
   const int index = strip()->active_index();
@@ -165,7 +165,7 @@ IN_PROC_BROWSER_TEST_F(SidebarTabModelProfilesTest,
   ASSERT_TRUE(sidebar);
   const GURL url = PageUrl("a.test", "one");
   ui_test_utils::NavigateToURLWithDisposition(
-      browser(), url, WindowOpenDisposition::NEW_FOREGROUND_TAB,
+      browser(), url, WindowOpenDisposition::kNewForegroundTab,
       ui_test_utils::BROWSER_TEST_WAIT_FOR_LOAD_STOP);
   content::WebContents* default_tab = active();
   SetCookie(default_tab, "default");
@@ -173,7 +173,7 @@ IN_PROC_BROWSER_TEST_F(SidebarTabModelProfilesTest,
   ProfileId work_profile;
   AddSpaceOnNewProfile(u"Work", &work_profile);
   ui_test_utils::NavigateToURLWithDisposition(
-      browser(), url, WindowOpenDisposition::NEW_FOREGROUND_TAB,
+      browser(), url, WindowOpenDisposition::kNewForegroundTab,
       ui_test_utils::BROWSER_TEST_WAIT_FOR_LOAD_STOP);
   content::WebContents* work_tab = active();
   SetCookie(work_tab, "work");
@@ -196,7 +196,7 @@ IN_PROC_BROWSER_TEST_F(SidebarTabModelProfilesTest,
   const SpaceId work = AddSpaceOnNewProfile(u"Work", &work_profile);
   ui_test_utils::NavigateToURLWithDisposition(
       browser(), PageUrl("a.test", "one"),
-      WindowOpenDisposition::NEW_FOREGROUND_TAB,
+      WindowOpenDisposition::kNewForegroundTab,
       ui_test_utils::BROWSER_TEST_WAIT_FOR_LOAD_STOP);
   SetCookie(active(), "work");
   const int index = strip()->active_index();
@@ -224,7 +224,7 @@ IN_PROC_BROWSER_TEST_F(SidebarTabModelProfilesTest,
 // that undo -- delete the RemoveProfile call it guards and this test fails.
 IN_PROC_BROWSER_TEST_F(SidebarTabModelProfilesTest,
                        CreateProfileForSpaceUndoesItselfOffTheRecord) {
-  Browser* incognito = CreateIncognitoBrowser();
+  BrowserWindowInterface* incognito = CreateIncognitoBrowser();
   ASSERT_TRUE(incognito->GetProfile()->IsOffTheRecord());
   SidebarTabModel* sidebar = SidebarModelFor(incognito);
   ASSERT_TRUE(sidebar);
@@ -273,7 +273,7 @@ IN_PROC_BROWSER_TEST_F(SidebarTabModelProfilesTest,
 
   const GURL url = PageUrl("a.test", "one");
   ui_test_utils::NavigateToURLWithDisposition(
-      browser(), url, WindowOpenDisposition::NEW_FOREGROUND_TAB,
+      browser(), url, WindowOpenDisposition::kNewForegroundTab,
       ui_test_utils::BROWSER_TEST_WAIT_FOR_LOAD_STOP);
   const int index = strip()->active_index();
   ASSERT_EQ(model()->default_space_id(), switcher()->SpaceOfTabAt(index));

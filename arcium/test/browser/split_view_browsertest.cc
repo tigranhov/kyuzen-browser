@@ -48,16 +48,16 @@ namespace {
 
 using SplitViewTest = ProfileBrowserTest;
 
-SplitController* Split(Browser* browser) {
+SplitController* Split(BrowserWindowInterface* browser) {
   return BrowserView::GetBrowserViewForBrowser(browser)
       ->arcium_sidebar()
       ->split();
 }
 
 // Opens `url` in a new foreground tab of the active space.
-void OpenTab(Browser* browser, const GURL& url) {
+void OpenTab(BrowserWindowInterface* browser, const GURL& url) {
   ui_test_utils::NavigateToURLWithDisposition(
-      browser, url, WindowOpenDisposition::NEW_FOREGROUND_TAB,
+      browser, url, WindowOpenDisposition::kNewForegroundTab,
       ui_test_utils::BROWSER_TEST_WAIT_FOR_LOAD_STOP);
 }
 

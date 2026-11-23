@@ -16,6 +16,7 @@
 #include "arcium/browser/model/tab_entry.h"
 #include "arcium/browser/tab_binding.h"
 #include "arcium/browser/tab_space.h"
+#include "arcium/test/browser_unit_test.h"
 #include "arcium/test/space_test_util.h"
 #include "arcium/ui/browser/archive_service.h"
 #include "arcium/ui/browser/sidebar_tab_model.h"
@@ -30,7 +31,6 @@
 #include "base/time/time.h"
 #include "chrome/browser/ui/browser.h"
 #include "chrome/browser/ui/tabs/tab_strip_model.h"
-#include "chrome/test/base/browser_with_test_window_test.h"
 #include "components/segmentation_platform/public/features.h"
 #include "components/tabs/public/tab_interface.h"
 #include "content/public/browser/web_contents.h"
@@ -51,10 +51,10 @@ class CountingObserver : public SidebarModel::Observer {
 // tests below move the mock clock by hours, and the segmentation platform
 // parks a task runner in a process-global object under that clock that the
 // next test then CHECKs on. Nothing here is about segmentation; turn it off.
-class SpaceScopingTest : public BrowserWithTestWindowTest {
+class SpaceScopingTest : public arcium::test::BrowserUnitTest {
  public:
   SpaceScopingTest()
-      : BrowserWithTestWindowTest(
+      : arcium::test::BrowserUnitTest(
             base::test::TaskEnvironment::TimeSource::MOCK_TIME) {
     scoped_feature_list_.InitAndDisableFeature(
         segmentation_platform::features::kSegmentationPlatformFeature);
@@ -62,7 +62,7 @@ class SpaceScopingTest : public BrowserWithTestWindowTest {
 
  protected:
   void SetUp() override {
-    BrowserWithTestWindowTest::SetUp();
+    arcium::test::BrowserUnitTest::SetUp();
     ASSERT_TRUE(temp_dir_.CreateUniqueTempDir());
     ASSERT_TRUE(
         archive_store_.Open(temp_dir_.GetPath().AppendASCII("Archive")));
@@ -89,14 +89,14 @@ class SpaceScopingTest : public BrowserWithTestWindowTest {
     archive_.reset();
     sidebar_.reset();
     switcher_.reset();
-    BrowserWithTestWindowTest::TearDown();
+    arcium::test::BrowserUnitTest::TearDown();
   }
 
   TabStripModel* strip() { return browser()->tab_strip_model(); }
 
   // Appends a tab already tagged with `space`, mirroring how a restored tab
   // arrives. See arcium/test/space_test_util.h for why this cannot be built
-  // on BrowserWithTestWindowTest::AddTab.
+  // on BrowserUnitTest::AddTab.
   tabs::TabInterface* AddTabInSpace(const GURL& url, SpaceId space) {
     return arcium::test::AddTabInSpace(strip(), profile(), url, space);
   }

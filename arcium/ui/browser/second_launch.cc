@@ -37,7 +37,8 @@ bool OpenSecondLaunchInExistingWindow(const base::CommandLine& command_line,
     return false;
   }
   BrowserView* browser_view = LastActiveSidebarWindow();
-  Browser* browser = browser_view ? browser_view->browser() : nullptr;
+  BrowserWindowInterface* browser =
+      browser_view ? browser_view->browser() : nullptr;
   if (!browser) {
     return false;
   }

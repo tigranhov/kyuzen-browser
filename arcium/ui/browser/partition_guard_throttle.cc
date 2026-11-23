@@ -192,8 +192,8 @@ PartitionGuardThrottle::CheckStorage() {
   params.frame_tree_node_id = content::FrameTreeNodeId();
   params.disposition =
       web_contents->GetVisibility() == content::Visibility::VISIBLE
-          ? WindowOpenDisposition::NEW_FOREGROUND_TAB
-          : WindowOpenDisposition::NEW_BACKGROUND_TAB;
+          ? WindowOpenDisposition::kNewForegroundTab
+          : WindowOpenDisposition::kNewBackgroundTab;
   // Chromium's popup blocker treats any NEW_FOREGROUND_TAB/NEW_BACKGROUND_TAB
   // open from an existing tab as a popup unless it carries a user gesture
   // (components/blocked_content/popup_blocker.cc,

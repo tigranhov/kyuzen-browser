@@ -14,6 +14,7 @@
 #include "arcium/browser/model/entry_id.h"
 #include "arcium/browser/model/tab_entry.h"
 #include "arcium/browser/tab_binding.h"
+#include "arcium/test/browser_unit_test.h"
 #include "arcium/test/space_test_util.h"
 #include "arcium/ui/browser/sidebar_tab_model.h"
 #include "arcium/ui/browser/split_controller.h"
@@ -21,7 +22,6 @@
 #include "arcium/ui/sidebar/sidebar_model.h"
 #include "chrome/browser/ui/browser.h"
 #include "chrome/browser/ui/tabs/tab_strip_model.h"
-#include "chrome/test/base/browser_with_test_window_test.h"
 #include "components/split_tabs/split_tab_id.h"
 #include "components/tabs/public/tab_interface.h"
 #include "testing/gtest/include/gtest/gtest.h"
@@ -36,14 +36,14 @@ class CountingObserver : public SidebarModel::Observer {
   int count = 0;
 };
 
-class SplitEntryTest : public BrowserWithTestWindowTest {
+class SplitEntryTest : public arcium::test::BrowserUnitTest {
  protected:
   SplitEntryTest()
-      : BrowserWithTestWindowTest(
+      : arcium::test::BrowserUnitTest(
             content::BrowserTaskEnvironment::TimeSource::MOCK_TIME) {}
 
   void SetUp() override {
-    BrowserWithTestWindowTest::SetUp();
+    arcium::test::BrowserUnitTest::SetUp();
     model_ =
         std::make_unique<SidebarTabModel>(strip(), &arcium_model_, &binding_);
     controller_ =
@@ -55,7 +55,7 @@ class SplitEntryTest : public BrowserWithTestWindowTest {
     model_->SetSplitController(nullptr);
     controller_.reset();
     model_.reset();
-    BrowserWithTestWindowTest::TearDown();
+    arcium::test::BrowserUnitTest::TearDown();
   }
 
   TabStripModel* strip() { return browser()->tab_strip_model(); }

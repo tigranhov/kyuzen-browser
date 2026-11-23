@@ -9,10 +9,10 @@ Why: GN wiring for patch 0188. The hook includes an //arcium/browser header,
 Delegates to: nothing. GN wiring carries no call.
 
 diff --git a/chrome/browser/web_applications/BUILD.gn b/chrome/browser/web_applications/BUILD.gn
-index 7c38771364..80fe442d78 100644
+index 7799e77862..bc0db2a9b8 100644
 --- a/chrome/browser/web_applications/BUILD.gn
 +++ b/chrome/browser/web_applications/BUILD.gn
-@@ -547,6 +547,10 @@ source_set("web_applications") {
+@@ -538,6 +538,10 @@ source_set("web_applications") {
  
    deps = [
      ":features",
@@ -21,5 +21,5 @@ index 7c38771364..80fe442d78 100644
 +    # arcium/browser/profile_data.h.
 +    "//arcium/browser",
      "//base",
+     "//base:i18n",
      "//build:branding_buildflags",
-     "//chrome/app/resources:platform_locale_settings",

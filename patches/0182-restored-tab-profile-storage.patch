@@ -13,21 +13,23 @@ Why: a tab's storage is fixed when it is created, and restore creates its
 Delegates to: arcium::SiteInstanceForRestoredTab
 
 diff --git a/chrome/browser/ui/browser_tabrestore.cc b/chrome/browser/ui/browser_tabrestore.cc
-index 8b4d5f6e46..8aa3ffe42d 100644
+index 4c1dfc74f2..b2c5685b7a 100644
 --- a/chrome/browser/ui/browser_tabrestore.cc
 +++ b/chrome/browser/ui/browser_tabrestore.cc
-@@ -75,7 +75,13 @@
+@@ -73,7 +73,15 @@ std::unique_ptr<WebContents> CreateRestoredTab(
+   content::SessionStorageNamespaceHandleMap session_storage_namespace_map =
+       content::CreateMapWithDefaultSessionStorageNamespace(
            browser->GetProfile(), session_storage_namespace);
-   WebContents::CreateParams create_params(
-       browser->GetProfile(),
--      tab_util::GetSiteInstanceForNewTab(browser->GetProfile(), restore_url));
+-  WebContents::CreateParams create_params(browser->GetProfile());
++  WebContents::CreateParams create_params(
++      browser->GetProfile(),
 +      // Arcium: the profile its session recorded, if that profile has
 +      // storage of its own (arcium/browser/tab_space.h). The session's
 +      // answer, not the model's: the model file has not been read yet.
++      // Chromium names no site instance here, so neither does the fallback.
 +      arcium::SiteInstanceForRestoredTab(
-+          browser->GetProfile(), restore_url, extra_data,
-+          tab_util::GetSiteInstanceForNewTab(browser->GetProfile(),
-+                                             restore_url)));
++          browser->GetProfile(), navigations[selected_navigation].virtual_url(),
++          extra_data, /*chromium_choice=*/nullptr));
    create_params.initially_hidden = initially_hidden;
    create_params.desired_renderer_state =
        WebContents::CreateParams::kNoRendererProcess;

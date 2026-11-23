@@ -32,7 +32,7 @@ AutocompleteMatch MakeMatch(const std::string& url,
                             const std::u16string& description,
                             bool open_tab) {
   AutocompleteMatch match(nullptr, 1000, false,
-                          AutocompleteMatchType::HISTORY_URL);
+                          omnibox::AutocompleteMatchType::kHistoryUrl);
   match.destination_url = GURL(url);
   match.contents = base::UTF8ToUTF16(url);
   match.description = description;

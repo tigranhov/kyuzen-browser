@@ -1,23 +1,26 @@
-Seam: Browser::IsPrerender2Supported in chrome/browser/ui/browser.cc.
+Seam: BrowserWebContentsDelegate::IsPrerender2Supported in
+      chrome/browser/ui/browser_web_contents_delegate/browser_web_contents_delegate.cc.
+      Chromium 158 moved a tab's WebContentsDelegate out of Browser into this
+      class; until 152 the same seam was Browser::IsPrerender2Supported.
 Why: a prerender builds its page in the default partition and activation
      swaps the tab into it, which would take a tab out of its profile's
      storage. Prefetch already refuses a non-default partition; this is the
      same answer for prerender.
 Delegates to: arcium::PrerenderEligibilityForTab
 
-diff --git a/chrome/browser/ui/browser.cc b/chrome/browser/ui/browser.cc
-index 47c68b1f47..1683610894 100644
---- a/chrome/browser/ui/browser.cc
-+++ b/chrome/browser/ui/browser.cc
-@@ -2,6 +2,7 @@
- // Use of this source code is governed by a BSD-style license that can be
- // found in the LICENSE file.
+diff --git a/chrome/browser/ui/browser_web_contents_delegate/browser_web_contents_delegate.cc b/chrome/browser/ui/browser_web_contents_delegate/browser_web_contents_delegate.cc
+index 3c3aaff4f9..efc1e7210f 100644
+--- a/chrome/browser/ui/browser_web_contents_delegate/browser_web_contents_delegate.cc
++++ b/chrome/browser/ui/browser_web_contents_delegate/browser_web_contents_delegate.cc
+@@ -4,6 +4,7 @@
+ 
+ #include "chrome/browser/ui/browser_web_contents_delegate/browser_web_contents_delegate.h"
  
 +#include "arcium/browser/profile_partition.h"
- #include "chrome/browser/ui/browser.h"
- 
- #include <stddef.h>
-@@ -1206,7 +1207,11 @@ content::PreloadingEligibility Browser::IsPrerender2Supported(
+ #include "base/check_deref.h"
+ #include "base/feature_list.h"
+ #include "base/metrics/histogram_macros.h"
+@@ -551,7 +552,11 @@ BrowserWebContentsDelegate::IsPrerender2Supported(
      content::PreloadingTriggerType trigger_type) {
    Profile* profile =
        Profile::FromBrowserContext(web_contents.GetBrowserContext());
@@ -29,4 +32,4 @@ index 47c68b1f47..1683610894 100644
 +      web_contents, prefetch::IsSomePreloadingEnabled(*profile->GetPrefs()));
  }
  
- bool Browser::ShouldShowStaleContentOnEviction(content::WebContents* source) {
+ bool BrowserWebContentsDelegate::ShouldShowStaleContentOnEviction(

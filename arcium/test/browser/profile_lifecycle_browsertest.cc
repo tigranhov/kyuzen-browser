@@ -69,7 +69,7 @@ IN_PROC_BROWSER_TEST_F(ProfileLifecycleTest,
   const SpaceId work = AddSpaceOnNewProfile(u"Work", &work_profile);
   const GURL url = PageUrl("a.test", "one");
   ui_test_utils::NavigateToURLWithDisposition(
-      browser(), url, WindowOpenDisposition::NEW_FOREGROUND_TAB,
+      browser(), url, WindowOpenDisposition::kNewForegroundTab,
       ui_test_utils::BROWSER_TEST_WAIT_FOR_LOAD_STOP);
   SetCookie(active(), "work");
   const int index = strip()->active_index();
@@ -110,19 +110,19 @@ IN_PROC_BROWSER_TEST_F(ProfileLifecycleTest,
   const SpaceId work = AddSpaceOnNewProfile(u"Work", &work_profile);
   const GURL url = PageUrl("a.test", "one");
   ui_test_utils::NavigateToURLWithDisposition(
-      browser(), url, WindowOpenDisposition::NEW_FOREGROUND_TAB,
+      browser(), url, WindowOpenDisposition::kNewForegroundTab,
       ui_test_utils::BROWSER_TEST_WAIT_FOR_LOAD_STOP);
   SetCookie(active(), "work");
   const int index = strip()->active_index();
   content::WebContents* before = active();
 
-  Browser* second = CreateBrowser(browser()->GetProfile());
+  BrowserWindowInterface* second = CreateBrowser(browser()->GetProfile());
   SpaceSwitcher* second_switcher =
       SpaceSwitcher::FromTabStripModel(second->tab_strip_model());
   ASSERT_TRUE(second_switcher);
   second_switcher->SwitchTo(work);
   ui_test_utils::NavigateToURLWithDisposition(
-      second, url, WindowOpenDisposition::NEW_FOREGROUND_TAB,
+      second, url, WindowOpenDisposition::kNewForegroundTab,
       ui_test_utils::BROWSER_TEST_WAIT_FOR_LOAD_STOP);
   const int second_index = second->tab_strip_model()->active_index();
   ASSERT_EQ(
@@ -147,7 +147,7 @@ IN_PROC_BROWSER_TEST_F(ProfileLifecycleTest,
                        ClearingOneProfileLeavesTheOthersAlone) {
   const GURL url = PageUrl("a.test", "one");
   ui_test_utils::NavigateToURLWithDisposition(
-      browser(), url, WindowOpenDisposition::NEW_FOREGROUND_TAB,
+      browser(), url, WindowOpenDisposition::kNewForegroundTab,
       ui_test_utils::BROWSER_TEST_WAIT_FOR_LOAD_STOP);
   content::WebContents* default_tab = active();
   SetCookie(default_tab, "default");
@@ -155,7 +155,7 @@ IN_PROC_BROWSER_TEST_F(ProfileLifecycleTest,
   ProfileId work_profile;
   AddSpaceOnNewProfile(u"Work", &work_profile);
   ui_test_utils::NavigateToURLWithDisposition(
-      browser(), url, WindowOpenDisposition::NEW_FOREGROUND_TAB,
+      browser(), url, WindowOpenDisposition::kNewForegroundTab,
       ui_test_utils::BROWSER_TEST_WAIT_FOR_LOAD_STOP);
   content::WebContents* work_tab = active();
   SetCookie(work_tab, "work");
@@ -163,7 +163,7 @@ IN_PROC_BROWSER_TEST_F(ProfileLifecycleTest,
   ProfileId home_profile;
   AddSpaceOnNewProfile(u"Home", &home_profile);
   ui_test_utils::NavigateToURLWithDisposition(
-      browser(), url, WindowOpenDisposition::NEW_FOREGROUND_TAB,
+      browser(), url, WindowOpenDisposition::kNewForegroundTab,
       ui_test_utils::BROWSER_TEST_WAIT_FOR_LOAD_STOP);
   content::WebContents* home_tab = active();
   SetCookie(home_tab, "home");
@@ -205,7 +205,7 @@ IN_PROC_BROWSER_TEST_F(ProfileLifecycleTest,
   const SpaceId personal = model()->default_space_id();
   switcher()->SwitchTo(personal);
   ui_test_utils::NavigateToURLWithDisposition(
-      browser(), url, WindowOpenDisposition::NEW_FOREGROUND_TAB,
+      browser(), url, WindowOpenDisposition::kNewForegroundTab,
       ui_test_utils::BROWSER_TEST_WAIT_FOR_LOAD_STOP);
   content::WebContents* personal_tab = active();
   SetCookie(personal_tab, "ada");
@@ -213,7 +213,7 @@ IN_PROC_BROWSER_TEST_F(ProfileLifecycleTest,
   ProfileId work_profile;
   const SpaceId work = AddSpaceOnNewProfile(u"Work", &work_profile);
   ui_test_utils::NavigateToURLWithDisposition(
-      browser(), url, WindowOpenDisposition::NEW_FOREGROUND_TAB,
+      browser(), url, WindowOpenDisposition::kNewForegroundTab,
       ui_test_utils::BROWSER_TEST_WAIT_FOR_LOAD_STOP);
   content::WebContents* work_tab = active();
   SetCookie(work_tab, "grace");
@@ -255,7 +255,7 @@ IN_PROC_BROWSER_TEST_F(ProfileLifecycleTest,
   // would still pass with the counting wired to nothing.
   switcher()->SwitchTo(reading);
   ui_test_utils::NavigateToURLWithDisposition(
-      browser(), url, WindowOpenDisposition::NEW_FOREGROUND_TAB,
+      browser(), url, WindowOpenDisposition::kNewForegroundTab,
       ui_test_utils::BROWSER_TEST_WAIT_FOR_LOAD_STOP);
   EXPECT_EQ(PartitionDomainForProfile(reading_profile), PartitionOf(active()));
   EXPECT_GT(
@@ -272,7 +272,7 @@ IN_PROC_BROWSER_TEST_F(ProfileLifecycleTest,
   const SpaceId work = AddSpaceOnNewProfile(u"Work", &work_profile);
   ui_test_utils::NavigateToURLWithDisposition(
       browser(), PageUrl("a.test", "one"),
-      WindowOpenDisposition::NEW_FOREGROUND_TAB,
+      WindowOpenDisposition::kNewForegroundTab,
       ui_test_utils::BROWSER_TEST_WAIT_FOR_LOAD_STOP);
   SetCookie(active(), "work");
   const int index = strip()->active_index();
@@ -360,7 +360,7 @@ IN_PROC_BROWSER_TEST_F(ProfileLifecycleTest,
   const SpaceId work = AddSpaceOnNewProfile(u"Work", &work_profile);
   const GURL url = PageUrl("a.test", "one");
   ui_test_utils::NavigateToURLWithDisposition(
-      browser(), url, WindowOpenDisposition::NEW_FOREGROUND_TAB,
+      browser(), url, WindowOpenDisposition::kNewForegroundTab,
       ui_test_utils::BROWSER_TEST_WAIT_FOR_LOAD_STOP);
   const int index = strip()->active_index();
   content::WebContents* contents = strip()->GetWebContentsAt(index);
@@ -412,7 +412,7 @@ IN_PROC_BROWSER_TEST_F(ProfileLifecycleTest,
                        ClearingEveryProfileReachesTheSpacesOwnLogins) {
   const GURL url = PageUrl("a.test", "one");
   ui_test_utils::NavigateToURLWithDisposition(
-      browser(), url, WindowOpenDisposition::NEW_FOREGROUND_TAB,
+      browser(), url, WindowOpenDisposition::kNewForegroundTab,
       ui_test_utils::BROWSER_TEST_WAIT_FOR_LOAD_STOP);
   content::WebContents* default_tab = active();
   SetCookie(default_tab, "default");
@@ -420,7 +420,7 @@ IN_PROC_BROWSER_TEST_F(ProfileLifecycleTest,
   ProfileId work_profile;
   AddSpaceOnNewProfile(u"Work", &work_profile);
   ui_test_utils::NavigateToURLWithDisposition(
-      browser(), url, WindowOpenDisposition::NEW_FOREGROUND_TAB,
+      browser(), url, WindowOpenDisposition::kNewForegroundTab,
       ui_test_utils::BROWSER_TEST_WAIT_FOR_LOAD_STOP);
   content::WebContents* work_tab = active();
   SetCookie(work_tab, "work");

@@ -42,7 +42,7 @@ namespace {
 using CommandBoxTest = SidebarUiTest;
 
 // Every tab's address, for a failure that finds one more tab than it made.
-std::string TabUrls(Browser* browser) {
+std::string TabUrls(BrowserWindowInterface* browser) {
   std::string urls = "tabs:";
   TabStripModel* strip = browser->tab_strip_model();
   for (int i = 0; i < strip->count(); ++i) {
@@ -56,7 +56,8 @@ std::string TabUrls(Browser* browser) {
 // closes the box, read before Enter: a box that closes anyway then says
 // which of them it was. The box closes itself when it loses focus, and a
 // suite starting ten browsers at once can take focus from it.
-std::string SplitQuestionState(Browser* browser, CommandBox* box) {
+std::string SplitQuestionState(BrowserWindowInterface* browser,
+                               CommandBox* box) {
   const bool top_is_split = box->row_count_for_testing() > 0 &&
                             box->row_for_testing(0).command_id ==
                                 std::optional<int>(kBoxCommandSplit);
@@ -125,7 +126,7 @@ IN_PROC_BROWSER_TEST_F(CommandBoxTest, EnterOnATabYouHaveSwitchesToIt) {
   // row that cannot arrive.
   ui_test_utils::NavigateToURLWithDisposition(
       browser(), embedded_test_server()->GetURL("b.test", "/title2.html"),
-      WindowOpenDisposition::NEW_FOREGROUND_TAB,
+      WindowOpenDisposition::kNewForegroundTab,
       ui_test_utils::BROWSER_TEST_WAIT_FOR_LOAD_STOP);
   const int tabs_before = browser()->tab_strip_model()->count();
   ASSERT_EQ(2, tabs_before);
@@ -161,7 +162,7 @@ IN_PROC_BROWSER_TEST_F(CommandBoxTest, TakingSplitAsksWhichTab) {
       browser(), embedded_test_server()->GetURL("a.test", "/title1.html")));
   ui_test_utils::NavigateToURLWithDisposition(
       browser(), embedded_test_server()->GetURL("b.test", "/title2.html"),
-      WindowOpenDisposition::NEW_FOREGROUND_TAB,
+      WindowOpenDisposition::kNewForegroundTab,
       ui_test_utils::BROWSER_TEST_WAIT_FOR_LOAD_STOP);
 
   OpenBox();
@@ -189,7 +190,7 @@ IN_PROC_BROWSER_TEST_F(CommandBoxTest,
       browser(), embedded_test_server()->GetURL("a.test", "/title1.html")));
   ui_test_utils::NavigateToURLWithDisposition(
       browser(), embedded_test_server()->GetURL("b.test", "/title2.html"),
-      WindowOpenDisposition::NEW_FOREGROUND_TAB,
+      WindowOpenDisposition::kNewForegroundTab,
       ui_test_utils::BROWSER_TEST_WAIT_FOR_LOAD_STOP);
   const int tabs_before = browser()->tab_strip_model()->count();
 
@@ -216,7 +217,7 @@ IN_PROC_BROWSER_TEST_F(CommandBoxTest, EscapeLeavesTheQuestionBeforeTheBox) {
       browser(), embedded_test_server()->GetURL("a.test", "/title1.html")));
   ui_test_utils::NavigateToURLWithDisposition(
       browser(), embedded_test_server()->GetURL("b.test", "/title2.html"),
-      WindowOpenDisposition::NEW_FOREGROUND_TAB,
+      WindowOpenDisposition::kNewForegroundTab,
       ui_test_utils::BROWSER_TEST_WAIT_FOR_LOAD_STOP);
 
   OpenBox();
@@ -247,10 +248,10 @@ IN_PROC_BROWSER_TEST_F(CommandBoxTest, AnEmptyBoxOffersTheTabsUsedLast) {
   ASSERT_TRUE(ui_test_utils::NavigateToURL(browser(), a));
   ui_test_utils::NavigateToURLWithDisposition(
       browser(), GURL("chrome://newtab/"),
-      WindowOpenDisposition::NEW_FOREGROUND_TAB,
+      WindowOpenDisposition::kNewForegroundTab,
       ui_test_utils::BROWSER_TEST_WAIT_FOR_LOAD_STOP);
   ui_test_utils::NavigateToURLWithDisposition(
-      browser(), b, WindowOpenDisposition::NEW_FOREGROUND_TAB,
+      browser(), b, WindowOpenDisposition::kNewForegroundTab,
       ui_test_utils::BROWSER_TEST_WAIT_FOR_LOAD_STOP);
 
   // The tabs are already in memory, so the rows are there as the box opens;
@@ -344,6 +345,18 @@ IN_PROC_BROWSER_TEST_F(CommandBoxTest,
   EXPECT_FALSE(BrowserView::GetBrowserViewForBrowser(browser())
                    ->GetLocationBarView()
                    ->HasFocus());
+}
+
+// Cmd+T through Chromium's own command path. Since 158 that path runs
+// commands as actions, which never reach the command switch the hook used to
+// sit in, so a hook in the wrong place opens a bare tab here instead.
+IN_PROC_BROWSER_TEST_F(CommandBoxTest, NewTabOpensTheBoxAndAddsNoTab) {
+  const int tabs = browser()->tab_strip_model()->count();
+
+  chrome::ExecuteCommand(browser(), IDC_NEW_TAB);
+  ASSERT_TRUE(Box()) << TabUrls(browser());
+  EXPECT_TRUE(Box()->text_for_testing().empty());
+  EXPECT_EQ(tabs, browser()->tab_strip_model()->count()) << TabUrls(browser());
 }
 
 // The list answers the pointer as well as the keyboard: a row draws itself

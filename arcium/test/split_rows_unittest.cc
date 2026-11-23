@@ -10,6 +10,7 @@
 #include "arcium/browser/model/arcium_model.h"
 #include "arcium/browser/model/entry_id.h"
 #include "arcium/browser/tab_binding.h"
+#include "arcium/test/browser_unit_test.h"
 #include "arcium/test/space_test_util.h"
 #include "arcium/ui/browser/sidebar_tab_model.h"
 #include "arcium/ui/browser/split_controller.h"
@@ -17,7 +18,6 @@
 #include "base/strings/string_number_conversions.h"
 #include "chrome/browser/ui/browser.h"
 #include "chrome/browser/ui/tabs/tab_strip_model.h"
-#include "chrome/test/base/browser_with_test_window_test.h"
 #include "components/split_tabs/split_tab_id.h"
 #include "components/tabs/public/tab_interface.h"
 #include "testing/gtest/include/gtest/gtest.h"
@@ -169,10 +169,10 @@ TEST(SplitRowsTest, RowsInNoSplitAreLeftAlone) {
 }
 
 // And the same rows as the sidebar's own model builds them.
-class SplitSidebarRowsTest : public BrowserWithTestWindowTest {
+class SplitSidebarRowsTest : public arcium::test::BrowserUnitTest {
  protected:
   void SetUp() override {
-    BrowserWithTestWindowTest::SetUp();
+    arcium::test::BrowserUnitTest::SetUp();
     model_ =
         std::make_unique<SidebarTabModel>(strip(), &arcium_model_, &binding_);
     controller_ =
@@ -182,7 +182,7 @@ class SplitSidebarRowsTest : public BrowserWithTestWindowTest {
   void TearDown() override {
     controller_.reset();
     model_.reset();
-    BrowserWithTestWindowTest::TearDown();
+    arcium::test::BrowserUnitTest::TearDown();
   }
 
   TabStripModel* strip() { return browser()->tab_strip_model(); }

@@ -45,7 +45,7 @@ IN_PROC_BROWSER_TEST_F(ProfileIsolationTest,
   const GURL url = PageUrl("a.test", "one");
 
   ui_test_utils::NavigateToURLWithDisposition(
-      browser(), url, WindowOpenDisposition::NEW_FOREGROUND_TAB,
+      browser(), url, WindowOpenDisposition::kNewForegroundTab,
       ui_test_utils::BROWSER_TEST_WAIT_FOR_LOAD_STOP);
   content::WebContents* work_tab = active();
   EXPECT_EQ(PartitionDomainForProfile(work_profile), PartitionOf(work_tab));
@@ -55,7 +55,7 @@ IN_PROC_BROWSER_TEST_F(ProfileIsolationTest,
 
   switcher()->SwitchTo(model()->default_space_id());
   ui_test_utils::NavigateToURLWithDisposition(
-      browser(), url, WindowOpenDisposition::NEW_FOREGROUND_TAB,
+      browser(), url, WindowOpenDisposition::kNewForegroundTab,
       ui_test_utils::BROWSER_TEST_WAIT_FOR_LOAD_STOP);
   content::WebContents* default_tab = active();
   EXPECT_EQ("", PartitionOf(default_tab));
@@ -73,7 +73,7 @@ IN_PROC_BROWSER_TEST_F(ProfileIsolationTest,
   AddSpaceOnNewProfile(u"Work", &work_profile);
   ui_test_utils::NavigateToURLWithDisposition(
       browser(), PageUrl("a.test", "one"),
-      WindowOpenDisposition::NEW_FOREGROUND_TAB,
+      WindowOpenDisposition::kNewForegroundTab,
       ui_test_utils::BROWSER_TEST_WAIT_FOR_LOAD_STOP);
   content::WebContents* work_tab = active();
   SetCookie(work_tab, "work");
@@ -108,14 +108,14 @@ IN_PROC_BROWSER_TEST_F(ProfileIsolationTest,
   const SpaceId work = AddSpaceOnNewProfile(u"Work", &work_profile);
   ui_test_utils::NavigateToURLWithDisposition(
       browser(), PageUrl("a.test", "one"),
-      WindowOpenDisposition::NEW_FOREGROUND_TAB,
+      WindowOpenDisposition::kNewForegroundTab,
       ui_test_utils::BROWSER_TEST_WAIT_FOR_LOAD_STOP);
   content::WebContents* work_tab = active();
   switcher()->SwitchTo(model()->default_space_id());
 
   NavigateParams params(browser(), PageUrl("a.test", "two"),
                         ui::PAGE_TRANSITION_LINK);
-  params.disposition = WindowOpenDisposition::NEW_BACKGROUND_TAB;
+  params.disposition = WindowOpenDisposition::kNewBackgroundTab;
   params.source_contents = work_tab;
   params.user_gesture = false;
   Navigate(&params);
@@ -135,7 +135,7 @@ IN_PROC_BROWSER_TEST_F(ProfileIsolationTest, ABrowserPageStaysInSharedStorage) {
   AddSpaceOnNewProfile(u"Work", &work_profile);
   ui_test_utils::NavigateToURLWithDisposition(
       browser(), GURL("chrome://version/"),
-      WindowOpenDisposition::NEW_FOREGROUND_TAB,
+      WindowOpenDisposition::kNewForegroundTab,
       ui_test_utils::BROWSER_TEST_WAIT_FOR_LOAD_STOP);
   EXPECT_EQ("", PartitionOf(active()));
 }
@@ -148,7 +148,7 @@ IN_PROC_BROWSER_TEST_F(ProfileIsolationTest,
   AddSpaceOnNewProfile(u"Work", &work_profile);
   ui_test_utils::NavigateToURLWithDisposition(
       browser(), PageUrl("a.test", "one"),
-      WindowOpenDisposition::NEW_FOREGROUND_TAB,
+      WindowOpenDisposition::kNewForegroundTab,
       ui_test_utils::BROWSER_TEST_WAIT_FOR_LOAD_STOP);
   content::WebContents* work_tab = active();
   SetCookie(work_tab, "work");
@@ -179,7 +179,7 @@ IN_PROC_BROWSER_TEST_F(ProfileIsolationTest,
   AddSpaceOnNewProfile(u"Work", &work_profile);
   const GURL page = PageUrl("a.test", "one");
   ui_test_utils::NavigateToURLWithDisposition(
-      browser(), page, WindowOpenDisposition::NEW_FOREGROUND_TAB,
+      browser(), page, WindowOpenDisposition::kNewForegroundTab,
       ui_test_utils::BROWSER_TEST_WAIT_FOR_LOAD_STOP);
   content::WebContents* work_tab = active();
   const int tabs_before = strip()->count();
@@ -244,7 +244,7 @@ IN_PROC_BROWSER_TEST_F(ProfileIsolationTest,
 
   switcher()->SwitchTo(model()->default_space_id());
   ui_test_utils::NavigateToURLWithDisposition(
-      browser(), url, WindowOpenDisposition::NEW_FOREGROUND_TAB,
+      browser(), url, WindowOpenDisposition::kNewForegroundTab,
       ui_test_utils::BROWSER_TEST_WAIT_FOR_LOAD_STOP);
   content::WebContents* default_tab = active();
   EXPECT_EQ("", PartitionOf(default_tab));

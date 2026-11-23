@@ -1,0 +1,41 @@
+Seam: BrowserCommandController::ExecuteCommandWithDispositionAndContext, in
+      chrome/browser/ui/browser_command_controller.cc, the one way into every
+      browser command once Chromium has found it enabled.
+Why: Cmd+T and Cmd+L open the sidebar's command box -- empty, or holding the
+     current address -- rather than a bare tab or an address bar that draws
+     nothing. And the tab commands keep to the space on screen: each walks
+     the whole strip, so Ctrl+Tab would step into another space's tab, Cmd+1
+     would count tabs the sidebar is not drawing, and Cmd+W on a space's last
+     tab would leave the window showing a page from somewhere else.
+     Until 152 these were hooks inside HandleCommandWithDisposition's switch
+     (patches 0090 and 0155). Chromium 158 runs browser commands through
+     actions by default (kUseActionsForBrowserCommands), and actions never
+     reach the switch, so every hook there was skipped. This seam is the one
+     both paths share.
+Delegates to: arcium::HandleBrowserCommand
+
+diff --git a/chrome/browser/ui/browser_command_controller.cc b/chrome/browser/ui/browser_command_controller.cc
+index e12e43ef64..9534089104 100644
+--- a/chrome/browser/ui/browser_command_controller.cc
++++ b/chrome/browser/ui/browser_command_controller.cc
+@@ -3,6 +3,7 @@
+ // found in the LICENSE file.
+ 
+ #include "chrome/browser/ui/browser_command_controller.h"
++#include "arcium/ui/browser/browser_command.h"
+ 
+ #include <stddef.h>
+ 
+@@ -676,6 +677,12 @@ bool BrowserCommandController::ExecuteCommandWithDispositionAndContext(
+ 
+   DCHECK(IsCommandEnabled(id)) << "Invalid/disabled command " << id;
+ 
++  // Arcium: answered ahead of both the command switch and the actions that
++  // replace it, or Kyuzen's handling of a command is skipped on one of them.
++  if (arcium::HandleBrowserCommand(browser_, id)) {
++    return true;
++  }
++
+   return command_updater_->ExecuteCommandWithDisposition(
+       id, disposition, std::move(context), time_stamp);
+ }

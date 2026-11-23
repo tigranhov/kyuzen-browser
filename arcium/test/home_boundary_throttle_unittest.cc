@@ -12,10 +12,10 @@
 #include "arcium/browser/model/tab_entry.h"
 #include "arcium/browser/tab_binding.h"
 #include "arcium/common/arcium_features.h"
+#include "arcium/test/browser_unit_test.h"
 #include "base/test/scoped_feature_list.h"
 #include "chrome/browser/ui/browser.h"
 #include "chrome/browser/ui/tabs/tab_strip_model.h"
-#include "chrome/test/base/browser_with_test_window_test.h"
 #include "components/tabs/public/tab_interface.h"
 #include "content/public/browser/navigation_throttle.h"
 #include "content/public/browser/reload_type.h"
@@ -37,7 +37,7 @@ using ::testing::Return;
 constexpr char kHomeUrl[] = "https://mail.google.com/mail/u/0";
 constexpr char kElsewhereUrl[] = "https://news.ycombinator.com/";
 
-class HomeBoundaryThrottleTest : public BrowserWithTestWindowTest {
+class HomeBoundaryThrottleTest : public arcium::test::BrowserUnitTest {
  protected:
   // Opens one tab and binds it to a pinned entry whose stored URL is
   // `kHomeUrl`, which is the state the boundary is about.
@@ -79,7 +79,7 @@ class HomeBoundaryThrottleTest : public BrowserWithTestWindowTest {
     // A real link click always carries a user gesture. Without this,
     // OpenURLParams::FromNavigationHandle's user_gesture comes back false
     // and the divert's WebContents::OpenURL is silently eaten by the popup
-    // blocker (WindowOpenDisposition::NEW_FOREGROUND_TAB is popup-blocking
+    // blocker (WindowOpenDisposition::kNewForegroundTab is popup-blocking
     // eligible, and ShouldBlockPopup() rejects a gesture-less open outright).
     ON_CALL(*handle, HasUserGesture()).WillByDefault(Return(has_user_gesture));
     EXPECT_CALL(*handle, HasUserGesture())

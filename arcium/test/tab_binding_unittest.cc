@@ -5,18 +5,18 @@
 #include "arcium/browser/tab_binding.h"
 
 #include "arcium/browser/model/entry_id.h"
+#include "arcium/test/browser_unit_test.h"
 #include "base/functional/bind.h"
 #include "base/test/bind.h"
 #include "chrome/browser/ui/browser.h"
 #include "chrome/browser/ui/tabs/tab_strip_model.h"
-#include "chrome/test/base/browser_with_test_window_test.h"
 #include "components/tabs/public/tab_interface.h"
 #include "testing/gtest/include/gtest/gtest.h"
 
 namespace arcium {
 namespace {
 
-class TabBindingTest : public BrowserWithTestWindowTest {
+class TabBindingTest : public arcium::test::BrowserUnitTest {
  protected:
   tabs::TabHandle HandleAt(int index) {
     return browser()->tab_strip_model()->GetTabAtIndex(index)->GetHandle();

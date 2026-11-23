@@ -16,6 +16,7 @@
 #include "arcium/browser/model/tab_entry.h"
 #include "arcium/browser/tab_binding.h"
 #include "arcium/common/arcium_features.h"
+#include "arcium/test/browser_unit_test.h"
 #include "arcium/test/space_test_util.h"
 #include "arcium/ui/browser/sidebar_tab_model.h"
 #include "arcium/ui/sidebar/sidebar_model.h"
@@ -32,10 +33,10 @@
 #include "base/time/clock.h"
 #include "base/time/time.h"
 #include "chrome/browser/ui/browser.h"
+#include "chrome/browser/ui/browser_ui_controller/browser_ui_controller.h"
 #include "chrome/browser/ui/tabs/tab_enums.h"
 #include "chrome/browser/ui/tabs/tab_strip_model.h"
 #include "chrome/browser/ui/unload_controller.h"
-#include "chrome/test/base/browser_with_test_window_test.h"
 #include "components/segmentation_platform/public/features.h"
 #include "components/tabs/public/tab_interface.h"
 #include "content/public/browser/web_contents.h"
@@ -50,12 +51,12 @@ namespace {
 // SpaceSwitcherTest's own HoldTabOpen.
 using arcium::test::DecliningUnloadHandler;
 
-// BrowserWithTestWindowTest::AddTab inserts at index 0 and activates, so the
+// BrowserUnitTest::AddTab inserts at index 0 and activates, so the
 // tab named last is the one at index 0 and the one the strip calls active.
-class ArchiveServiceTest : public BrowserWithTestWindowTest {
+class ArchiveServiceTest : public arcium::test::BrowserUnitTest {
  public:
   ArchiveServiceTest()
-      : BrowserWithTestWindowTest(
+      : arcium::test::BrowserUnitTest(
             base::test::TaskEnvironment::TimeSource::MOCK_TIME) {
     // These tests move the clock by days. The segmentation platform runs model
     // executions off that clock and parks a task runner in a process-global
@@ -72,7 +73,7 @@ class ArchiveServiceTest : public BrowserWithTestWindowTest {
 
  protected:
   void SetUp() override {
-    BrowserWithTestWindowTest::SetUp();
+    arcium::test::BrowserUnitTest::SetUp();
     ASSERT_TRUE(temp_dir_.CreateUniqueTempDir());
     ASSERT_TRUE(archive_.Open(temp_dir_.GetPath().AppendASCII("Archive")));
     sidebar_model_ =
@@ -98,7 +99,7 @@ class ArchiveServiceTest : public BrowserWithTestWindowTest {
     // Both observe the strip, which the base class is about to tear down.
     service_.reset();
     sidebar_model_.reset();
-    BrowserWithTestWindowTest::TearDown();
+    arcium::test::BrowserUnitTest::TearDown();
   }
 
   // AdvanceClock plus a drain, not FastForwardBy. Fast-forwarding steps the
@@ -575,7 +576,7 @@ TEST_F(ArchiveServiceTest, AClearTheUserDeclinesDoesNotFollowTheTabAround) {
   arcium::test::ScopedUnloadHandlerRelease release(handler_ptr);
   // The coalesced UI update is what carries a navigation to TabChangedAt, and
   // this test asserts on what that delivers rather than on the wall clock.
-  browser()->set_update_ui_immediately_for_testing();
+  BrowserUiController::From(browser())->set_update_ui_immediately_for_testing();
   // A pinned tab at index 0 keeps the strip from emptying; the Today tab is
   // appended as a TestWebContents because only that kind can be navigated by
   // hand afterwards.

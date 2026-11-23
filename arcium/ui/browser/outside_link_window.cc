@@ -136,7 +136,8 @@ END_METADATA
 
 // 480 by 640 at the top right of the screen `browser`'s window is on, moved
 // down and left by one step per window already open.
-gfx::Rect BoundsForWindow(Browser* browser, size_t cascade_index) {
+gfx::Rect BoundsForWindow(BrowserWindowInterface* browser,
+                          size_t cascade_index) {
   gfx::Rect area(0, 0, kWidth + 2 * kScreenMargin, kHeight + 2 * kScreenMargin);
   if (display::Screen* screen = display::Screen::Get()) {
     ui::BaseWindow* window = browser ? browser->GetWindow() : nullptr;
@@ -152,7 +153,9 @@ gfx::Rect BoundsForWindow(Browser* browser, size_t cascade_index) {
 }  // namespace
 
 // static
-void OutsideLinkWindow::Open(Browser* browser, SpaceId space, const GURL& url) {
+void OutsideLinkWindow::Open(BrowserWindowInterface* browser,
+                             SpaceId space,
+                             const GURL& url) {
   if (!browser) {
     return;
   }
@@ -163,7 +166,7 @@ void OutsideLinkWindow::Open(Browser* browser, SpaceId space, const GURL& url) {
     return;
   }
   content::OpenURLParams params(url, content::Referrer(),
-                                WindowOpenDisposition::NEW_FOREGROUND_TAB,
+                                WindowOpenDisposition::kNewForegroundTab,
                                 ui::PAGE_TRANSITION_TYPED,
                                 /*is_renderer_initiated=*/false);
   content::WebContents* page =
@@ -186,12 +189,12 @@ OutsideLinkWindow* OutsideLinkWindow::LastForTesting() {
   return OpenWindows().empty() ? nullptr : OpenWindows().back().get();
 }
 
-OutsideLinkWindow::OutsideLinkWindow(Browser* browser,
+OutsideLinkWindow::OutsideLinkWindow(BrowserWindowInterface* browser,
                                      content::WebContents* page,
                                      const std::u16string& space_name,
                                      const GURL& url,
                                      size_t cascade_index)
-    : browser_(browser->AsWeakPtr()) {
+    : browser_(browser->GetWeakPtr()) {
   Observe(page);
   auto contents = std::make_unique<OutsideLinkContents>(
       PillLabel(url), base::StrCat({u"Open in ", space_name}),

@@ -3,7 +3,7 @@ Why: Client-hints brand Google Chrome so the Web Store treats Arcium as Chrome.
 Delegates to: arcium/common/branding_hooks.cc
 
 diff --git a/components/embedder_support/BUILD.gn b/components/embedder_support/BUILD.gn
-index 847ba42327..c9944f8fb9 100644
+index 4fcfc8913e..1b0336326c 100644
 --- a/components/embedder_support/BUILD.gn
 +++ b/components/embedder_support/BUILD.gn
 @@ -57,6 +57,7 @@ static_library("user_agent") {
@@ -12,10 +12,10 @@ index 847ba42327..c9944f8fb9 100644
      ":embedder_support",
 +    "//arcium/common",
      "//build:branding_buildflags",
-     "//components/policy/core/common",
-     "//components/prefs",
+     "//components/version_info",
+     "//net",
 diff --git a/components/embedder_support/user_agent_utils.cc b/components/embedder_support/user_agent_utils.cc
-index 3f87ec84fb..3d7d69439d 100644
+index 833293873f..2e9de9a5f6 100644
 --- a/components/embedder_support/user_agent_utils.cc
 +++ b/components/embedder_support/user_agent_utils.cc
 @@ -3,6 +3,7 @@
@@ -26,7 +26,7 @@ index 3f87ec84fb..3d7d69439d 100644
  
  #include <stdint.h>
  
-@@ -166,6 +167,7 @@ const blink::UserAgentBrandList GetUserAgentBrandList(
+@@ -162,6 +163,7 @@ const blink::UserAgentBrandList GetUserAgentBrandList(
  #if !BUILDFLAG(CHROMIUM_BRANDING)
    brand = version_info::GetProductName();
  #endif
