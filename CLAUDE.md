@@ -56,7 +56,9 @@ Put such changes in one patch, or far enough apart to clear the three lines of c
 2. Each stage gets a plan in `docs/superpowers/plans/` (superpowers:writing-plans) derived from the
    stage's requirements in the spec. Execute plans task by task.
 3. Test-driven: unit tests in `arcium/test/` for models and services, browser tests for tab-to-space
-   mapping, partition isolation and persistence. Write the failing test first.
+   mapping, partition isolation and persistence. Write the failing test first. A unit test that
+   needs a `Browser` derives from `arcium::test::BrowserUnitTest`, because Chromium 158 removed
+   the Browser from `BrowserWithTestWindowTest`.
    **Never run a full suite until the owner says the computer is free** — neither the whole
    `arcium_unittests` nor the whole `arcium_browsertests`, however quiet the machine looks. That
    message is the approval, and it covers that one sitting: once the owner is back at the machine,
@@ -74,8 +76,13 @@ Put such changes in one patch, or far enough apart to clear the three lines of c
 
 ### Upstream cadence
 
-- `CHROMIUM_VERSION` pins the upstream stable tag. Rebase on every stable release (4 weeks) with
-  `scripts/rebase`. Never skip a release; skipping two makes the third painful.
+- `CHROMIUM_VERSION` pins the upstream stable tag. Rebase on every stable release with
+  `scripts/rebase`. Chrome has shipped one every two weeks since 153, not every four. Never skip
+  a release; skipping two makes the third painful, as the move from 152 to 158 showed.
+- The product strings in `arcium/branding/strings` are renamed copies of Chromium's, so every
+  string Chromium adds must be carried over or the build fails hours in on an undeclared `IDS_`
+  name. `scripts/rebase` does this with `scripts/merge-strings`; a conflict stops it with markers
+  left in the copy.
 - After a rebase: build, run tests, run perf, execute the last completed stage's acceptance list.
 - If a patch conflicts on rebase, first ask whether the hook can move to a more stable seam.
 
@@ -155,7 +162,8 @@ out blank. `--arcium-no-sidebar` runs a window without the sidebar, which is how
 regression is told apart from an Arcium one.
 
 ```
-scripts/rebase <tag>          # move to a new Chromium tag, resync, reapply patches
+scripts/rebase <tag>          # move to a new Chromium tag, resync, merge strings, reapply patches
+scripts/merge-strings <old>   # carry Chromium's string changes since <old> into the product copies
 ```
 
 Environment knobs: `ARCIUM_JOBS` (ninja parallelism, default all cores; lower it when the machine is

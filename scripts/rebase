@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Usage: scripts/rebase <chromium tag>
-# Moves the checkout to the tag, syncs DEPS, reapplies patches, updates CHROMIUM_VERSION.
+# Moves the checkout to the tag, syncs DEPS, carries Chromium's new strings into Arcium's product
+# string copies, reapplies patches, updates CHROMIUM_VERSION.
 # Upstream files carry no edits outside patches (CLAUDE.md), so discarding the working tree is safe.
 source "$(dirname "$0")/lib.sh"
 source "$ARCIUM_ROOT/scripts/apply-patches"
@@ -8,6 +9,7 @@ need_src
 
 tag="${1:-}"
 [ -n "$tag" ] || die "usage: scripts/rebase <tag>   (current: $CHROMIUM_TAG)"
+old_tag="$CHROMIUM_TAG"
 
 cd "$SRC"
 log "reverting applied patches"
@@ -33,6 +35,10 @@ log "syncing DEPS"
 
 printf '%s\n' "$tag" > "$ARCIUM_ROOT/CHROMIUM_VERSION"
 CHROMIUM_TAG="$tag"
+
+log "merging Chromium's string changes since $old_tag into arcium/branding/strings"
+"$ARCIUM_ROOT/scripts/merge-strings" "$old_tag" ||
+  die "string copies conflict; resolve the markers in arcium/branding/strings, then run scripts/sync"
 
 ensure_symlinks
 if apply_patches; then

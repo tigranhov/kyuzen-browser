@@ -1,0 +1,72 @@
+#!/usr/bin/env bash
+# Usage: scripts/merge-strings <old chromium tag>
+#
+# Carries Chromium's own string changes between <old tag> and the checked-out tag into Arcium's
+# product-string copies in arcium/branding/strings. Those copies stand in for Chromium's files
+# (branding_path_product in build/common.gni), so a string Chromium adds is missing from the build
+# until it is copied over, and the build fails hours in on an undeclared IDS_ name.
+#
+# Each copy is three-way merged: the old tag's file and the new tag's file are both renamed the way
+# the copies were first made (the product name in prose, never in URLs, file paths, identifiers or
+# "Chromium Authors"), and git merge-file folds the difference into the copy, keeping Arcium's own
+# edits. A conflict is left in the file with markers, and the script fails.
+source "$(dirname "$0")/lib.sh"
+need_src
+
+old="${1:-}"
+[ -n "$old" ] || die "usage: scripts/merge-strings <old tag>   (checked out: $CHROMIUM_TAG)"
+git -C "$SRC" rev-parse -q --verify "refs/tags/$old" >/dev/null || die "tag $old is not in the checkout"
+
+PRODUCT="Kyuzen"
+
+python3 - "$SRC" "$ARCIUM_ROOT" "$old" "$PRODUCT" <<'EOF'
+import os, re, subprocess, sys, tempfile
+
+src, root, old, product = sys.argv[1:5]
+pairs = [
+    ('chrome/app/chromium_strings.grd', 'arcium/branding/strings/arcium_strings.grd'),
+    ('components/components_chromium_strings.grd',
+     'arcium/branding/strings/components_arcium_strings.grd'),
+    ('chrome/app/settings_chromium_strings.grdp',
+     'arcium/branding/strings/settings_arcium_strings.grdp'),
+]
+# The product name at a word boundary, but not "Chromium_" or "Chromium.app" (identifiers and
+# paths), not "Chromium Authors" and not "Chromium OS". A sentence-ending "Chromium." is prose.
+name = re.compile(r'\bChromium\b(?!_|\.[A-Za-z0-9]|\s+Authors|\s*OS\b)')
+
+def rename(text):
+    lines = []
+    for line in text.splitlines(keepends=True):
+        if ('<file path=' in line or 'chromium.org' in line
+                or 'chromium.googlesource' in line):
+            lines.append(line)
+        else:
+            lines.append(name.sub(product, line))
+    return ''.join(lines).replace('settings_chromium_strings.grdp',
+                                  'settings_arcium_strings.grdp')
+
+conflicts = 0
+with tempfile.TemporaryDirectory() as tmp:
+    for upstream, copy in pairs:
+        before = subprocess.run(['git', '-C', src, 'show', f'{old}:{upstream}'],
+                                capture_output=True, text=True, check=True).stdout
+        with open(os.path.join(src, upstream)) as f:
+            after = f.read()
+        base = os.path.join(tmp, 'base')
+        theirs = os.path.join(tmp, 'theirs')
+        with open(base, 'w') as f:
+            f.write(rename(before))
+        with open(theirs, 'w') as f:
+            f.write(rename(after))
+        result = subprocess.run(
+            ['git', 'merge-file', '-L', 'arcium', '-L', old, '-L', 'chromium',
+             os.path.join(root, copy), base, theirs])
+        if result.returncode < 0 or result.returncode > 127:
+            sys.exit(f'git merge-file failed on {copy}')
+        if result.returncode:
+            print(f'CONFLICT {copy}: {result.returncode} hunk(s) left with markers')
+            conflicts += result.returncode
+        else:
+            print(f'merged   {copy}')
+sys.exit(1 if conflicts else 0)
+EOF
